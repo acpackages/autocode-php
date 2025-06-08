@@ -1,7 +1,7 @@
 Autocode SQL
 <br>
 <?php 
-require '../../autocode-data-dictionary/vendor/autoload.php';
+require '../../ac-data-dictionary/vendor/autoload.php';
 use AcDataDictionary\Models\AcDataDictionary;
 $dataDictionaryJson = file_get_contents('../assets/data_dictionary.json');
 AcDataDictionary::registerDataDictionaryJsonString($dataDictionaryJson);

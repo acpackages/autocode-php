@@ -1,5 +1,5 @@
 {
-    "name": "ac_packages/autocode",
+    "name": "autocode-php/autocode",
     "description": "Base package for autocode packages",
     "type": "library",
     "autoload": {

@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . "./../../../autocode-web/vendor/autoload.php";
-require_once __DIR__ . "./../../../autocode-data-dictionary/vendor/autoload.php";
-require_once __DIR__ . "./../../../autocode-sql/vendor/autoload.php";
+require_once __DIR__ . "./../../../ac-web/vendor/autoload.php";
+require_once __DIR__ . "./../../../ac-data-dictionary/vendor/autoload.php";
+require_once __DIR__ . "./../../../ac-sql/vendor/autoload.php";
 require_once __DIR__ . "./Controllers/UserController.php";
 use AcDataDictionary\Models\AcDataDictionary;
 use AcSql\Database\AcSqlDatabase;
@@ -10,9 +10,9 @@ use AcSql\Models\AcSqlConnection;
 use AcWeb\Core\AcWeb;
 use AcWeb\DataDictionary\AcDataDictionaryAutoApi;
 $app = new AcWeb();
-$app->urlPrefix = "/tests/autocode-web/mvc-test";
+$app->urlPrefix = "/tests/ac-web/mvc-test";
 $app->registerController(UserController::class);
-$app->addHostUrl('http://autocode.localhost/tests/autocode-web/mvc-test');
+$app->addHostUrl('http://autocode.localhost/tests/ac-web/mvc-test');
 
 /* Data Dictionary Start */
 

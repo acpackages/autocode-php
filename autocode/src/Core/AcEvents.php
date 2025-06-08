@@ -2,7 +2,7 @@
 
 namespace Autocode;
 
-require_once __DIR__.'./../../../autocode-extensions/vendor/autoload.php';
+require_once __DIR__.'./../../../ac-extensions/vendor/autoload.php';
 use AcExtensions\AcExtensionMethods;
 use Autocode\Models\AcEventExecutionResult;
 use Exception;

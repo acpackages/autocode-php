@@ -1,0 +1,11 @@
+{
+    "name": "autocode-php/ac-data-dictionary",
+    "description": "Data dictionary package for autocode",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "AcDataDictionary\\": "src/"
+        }
+    },
+    "require": {}
+}

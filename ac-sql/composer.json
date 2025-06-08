@@ -1,0 +1,11 @@
+{
+    "name": "autocode-php/ac-sql",
+    "description": "SQL database operations",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "AcSql\\": "src/"            
+        }
+    },
+    "require": {}
+}

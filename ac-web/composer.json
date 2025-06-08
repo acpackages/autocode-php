@@ -1,0 +1,11 @@
+{
+    "name": "autocode-php/ac-web",
+    "description": "Web Request Response operations",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "AcWeb\\": "src/"            
+        }
+    },
+    "require": {}
+}

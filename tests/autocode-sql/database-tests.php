@@ -1,7 +1,7 @@
 Database Tests<br><br>
 <?php 
-require_once __DIR__.'./../../autocode-sql/vendor/autoload.php';
-require __DIR__.'./../../autocode-data-dictionary/vendor/autoload.php';
+require_once __DIR__.'./../../ac-sql/vendor/autoload.php';
+require __DIR__.'./../../ac-data-dictionary/vendor/autoload.php';
 use AcDataDictionary\Models\AcDataDictionary;
 use AcSql\Database\AcSqlDatabase;
 use AcSql\Database\AcSqlDbSchemaManager;

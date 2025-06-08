@@ -1,0 +1,11 @@
+{
+    "name": "autocode-php/ac-extensions",
+    "description": "PHP Extension Methods",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "AcExtensions\\": "src/"
+        }
+    },
+    "require": {}
+}

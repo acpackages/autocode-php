@@ -1,7 +1,7 @@
 <?php
 
 namespace Autocode;
-require_once __DIR__.'./../../../autocode-extensions/vendor/autoload.php';
+require_once __DIR__.'./../../../ac-extensions/vendor/autoload.php';
 require_once __DIR__.'./../Models/AcHookExecutionResult.php';
 require_once 'Autocode.php';
 use AcExtensions\AcExtensionMethods;

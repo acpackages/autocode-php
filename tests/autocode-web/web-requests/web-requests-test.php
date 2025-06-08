@@ -1,6 +1,6 @@
 <?php 
-require_once __DIR__.'./../../autocode-data-dictionary/vendor/autoload.php';
-require_once __DIR__.'./../../autocode-web/vendor/autoload.php';
+require_once __DIR__.'./../../ac-data-dictionary/vendor/autoload.php';
+require_once __DIR__.'./../../ac-web/vendor/autoload.php';
 require_once __DIR__.'./web-requests/another-sample-web-request.php';
 require_once __DIR__.'./web-requests/sample-web-request.php';
 require_once __DIR__.'./web-requests/account-save-request.php';
@@ -14,7 +14,7 @@ use AcWeb\Core\AcWebPath;
 function executeRoutes() {    
     $acApiSwagger = new AcApiSwagger();
     $acWeb = new AcWeb();
-    $acWeb->addHostUrl('http://autocode.localhost/tests/autocode-web');
+    $acWeb->addHostUrl('http://autocode.localhost/tests/ac-web');
     $acWeb->get('/api/sample-web-request',function ():AcWebPath{
         return new SampleWebRequest();
     });
@@ -30,7 +30,7 @@ function executeRoutes() {
     // $acDataDictionaryAutoApi = new AcDataDictionaryAutoApi(acWeb: $acWeb);
     // $acDataDictionaryAutoApi->urlPrefix = '/api';
     // $acDataDictionaryAutoApi->generate();
-    $acWeb->serve("/tests/autocode-web");
+    $acWeb->serve("/tests/ac-web");
     $acApiDoc = $acWeb->getApiDoc();
     // print_r($acApiDoc->toJson());
     $acApiSwagger->acApiDoc = $acApiDoc;

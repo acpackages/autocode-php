@@ -1,6 +1,6 @@
 Ac-Extensions Test
 <?php 
-require '../../autocode-extensions/vendor/autoload.php';
+require '../../ac-extensions/vendor/autoload.php';
 use AcExtensions\AcExtensionMethods;
 
 $variable = "1";
