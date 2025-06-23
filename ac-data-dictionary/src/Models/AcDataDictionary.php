@@ -1,7 +1,7 @@
 <?php
 namespace AcDataDictionary\Models;
 
-require __DIR__ . './../../../autocode-extensions/vendor/autoload.php';
+require __DIR__ . './../../../ac-extensions/vendor/autoload.php';
 require_once __DIR__ . './../Enums/AcEnumDDColumnRelationType.php';
 require_once 'AcDDFunction.php';
 require_once 'AcDDRelationship.php';

@@ -143,6 +143,10 @@ class AcDDTable {
         return $result;
     }
 
+    public function hasColumn(string $columnName): bool {        
+        return $this->getColumn(columnName:$columnName) != null ?? false;
+    }
+
     public function fromJson(array $jsonData = []): static {
         if (isset($jsonData[self::KEY_TABLE_COLUMNS]) && is_array($jsonData[self::KEY_TABLE_COLUMNS])) {
             foreach ($jsonData[self::KEY_TABLE_COLUMNS] as $columnName => $columnData) {
