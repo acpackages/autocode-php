@@ -3,13 +3,7 @@ namespace AcDataDictionary\Models;
 
 require __DIR__ . './../../../ac-extensions/vendor/autoload.php';
 require_once __DIR__ . './../Enums/AcEnumDDColumnRelationType.php';
-require_once 'AcDDFunction.php';
-require_once 'AcDDRelationship.php';
-require_once 'AcDDStoredProcedure.php';
-require_once 'AcDDTable.php';
-require_once 'AcDDTableColumn.php';
-require_once 'AcDDTrigger.php';
-require_once 'AcDDView.php';
+require_once '_models.php';
 use AcExtensions\AcExtensionMethods;
 use AcDataDictionary\Enums\AcEnumDDColumnRelationType;
 use AcDataDictionary\Models\AcDDFunction;
@@ -180,18 +174,18 @@ class AcDataDictionary {
                     foreach ($destinationColumnDetails as $sourceTableName => $sourceTableDetails) {
                         foreach ($sourceTableDetails as $sourceColumnName => $relationshipDetails) {
                             $includeRelation = false;
-                            if($relationType == AcEnumDDColumnRelationType::ANY){
+                            if($relationType == AcEnumDDColumnRelationType::Any){
                                 if(($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_COLUMN]) || ($tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_COLUMN])){
                                     $includeRelation = true;
                                     $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
                                 } 
                             }
-                            else if($relationType == AcEnumDDColumnRelationType::SOURCE){
+                            else if($relationType == AcEnumDDColumnRelationType::Source){
                                 if($tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_COLUMN]){
                                     $includeRelation = true;
                                 }
                             }
-                            else if($relationType == AcEnumDDColumnRelationType::DESTINATION){
+                            else if($relationType == AcEnumDDColumnRelationType::Destination){
                                 if($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_COLUMN]){
                                     $includeRelation = true;
                                 }

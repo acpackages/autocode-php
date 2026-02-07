@@ -238,7 +238,7 @@ class AcDataDictionaryAutoSelect
                 $queryColumns = $this->acDDTable->getSearchQueryColumnNames();
                 $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::Or);
                 foreach ($queryColumns as $columnName) {
-                    $acDDSelectStatement->addCondition(columnName: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->body["query"]);
+                    $acDDSelectStatement->addCondition(key: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->body["query"]);
                 }
                 $acDDSelectStatement->endGroup();
             }

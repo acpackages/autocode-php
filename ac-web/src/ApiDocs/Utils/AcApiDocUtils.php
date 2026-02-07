@@ -22,7 +22,7 @@ use ReflectionProperty;
 class AcApiDocUtils
 {
 
-    public static function getApiDataFormatFromDataDictionaryDataType(string $dataType)
+    public static function getApiDataFormatFromDataDictionaryDataType(AcEnumDDColumnType $dataType)
     {
         $result = "";        
         if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AutoIncrement,AcEnumDDColumnType::Integer])){
@@ -43,7 +43,7 @@ class AcApiDocUtils
         return $result;
     }
 
-    public static function getApiDataTypeFromDataDictionaryDataType(string $dataType)
+    public static function getApiDataTypeFromDataDictionaryDataType(AcEnumDDColumnType $dataType)
     {
         $result = AcEnumApiDataType::String;        
         if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AutoIncrement,AcEnumDDColumnType::Integer])){

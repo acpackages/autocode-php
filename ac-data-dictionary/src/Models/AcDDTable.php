@@ -1,179 +1,355 @@
 <?php
 
 namespace AcDataDictionary\Models;
-
-require_once 'AcDDTableColumn.php';
-require_once 'AcDDTableProperty.php';
-require_once 'AcDataDictionary.php';
-use AcDataDictionary\Models\AcDataDictionary;
+use Autocode\Annotations\AcBindJsonProperty;
+use Autocode\Enums\AcEnumSqlDatabaseType;
 use AcDataDictionary\Enums\AcEnumDDTableProperty;
+use AcDataDictionary\Enums\AcEnumDDTableConstraint;
+use Autocode\Utils\AcJsonUtils;
+use AcDataDictionary\Models\AcDataDictionary;
 use AcDataDictionary\Models\AcDDTableColumn;
 use AcDataDictionary\Models\AcDDTableProperty;
-use Autocode\Annotaions\AcBindJsonProperty;
-use Autocode\Utils\AcJsonUtils;
+use AcDataDictionary\Models\AcDDRelationship;
+use AcDataDictionary\Models\AcDDConfig;
 
-class AcDDTable {
-    const KEY_TABLE_COLUMNS = "tableColumns";
-    const KEY_TABLE_NAME = "tableName";
-    const KEY_TABLE_PROPERTIES = "tableProperties";
+/**
+ * Represents a database table definition from a data dictionary.
+ *
+ * This class models a table, including its name, a list of its columns (`AcDDTableColumn`),
+ * and a list of its special properties (`AcDDTableProperty`). It serves as the primary object
+ * for table-level operations and for generating SQL statements related to the table.
+ */
+class AcDDTable
+{
+    public const KEY_TABLE_COLUMNS = 'tableColumns';
+    public const KEY_TABLE_NAME = 'tableName';
+    public const KEY_TABLE_PROPERTIES = 'tableProperties';
 
-    #[AcBindJsonProperty(key: AcDDTable::KEY_TABLE_COLUMNS)]
+    /**
+     * A list of column objects belonging to this table.
+     *
+     * @var AcDDTableColumn[]
+     */
+    #[AcBindJsonProperty(key: self::KEY_TABLE_COLUMNS)]
     public array $tableColumns = [];
 
-    #[AcBindJsonProperty(key: AcDDTable::KEY_TABLE_NAME)]
-    public string $tableName = "";    
+    /**
+     * The name of the database table.
+     */
+    #[AcBindJsonProperty(key: self::KEY_TABLE_NAME)]
+    public string $tableName = '';
 
-    #[AcBindJsonProperty(key: AcDDTable::KEY_TABLE_PROPERTIES)]
+    /**
+     * A list of special properties or metadata for this table.
+     *
+     * @var AcDDTableProperty[]
+     */
+    #[AcBindJsonProperty(key: self::KEY_TABLE_PROPERTIES)]
     public array $tableProperties = [];
 
-    public static function instanceFromJson(array $jsonData): self {
+    public function __construct()
+    {
+        // Empty constructor – properties have defaults
+    }
+
+    /**
+     * Factory method to create an AcDDTable instance from JSON data.
+     */
+    public static function instanceFromJson(array $jsonData): self
+    {
         $instance = new self();
         $instance->fromJson($jsonData);
         return $instance;
     }
 
-    public static function getInstance(string $tableName, string $dataDictionaryName = "default"): self {
-        $result = new self();
-        $acDataDictionary = AcDataDictionary::getInstance($dataDictionaryName);
-        
-        if (isset($acDataDictionary->tables[$tableName])) {
-            $result->fromJson($acDataDictionary->tables[$tableName]);
-        }
-        
-        return $result;
+    /**
+     * Factory method to retrieve a table definition from the data dictionary.
+     * Returns an empty instance if not found.
+     */
+    public static function getInstance(
+        string $tableName,
+        string $dataDictionaryName = 'default'
+    ): self {
+        return AcDataDictionary::getTable(
+            tableName: $tableName,
+            dataDictionaryName: $dataDictionaryName
+        ) ?? new self();
     }
 
-    public function getColumn(string $columnName): ?AcDDTableColumn {
-        $result = null;
-        foreach($this->tableColumns as $column){
-            if( $column->columnName == $columnName ){
-                $result = $column;
-            }
-        }
-        return $result;
+    /**
+     * Static helper to generate a DROP TABLE statement.
+     */
+    public static function getDropTableStatement(
+        string $tableName,
+        AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown
+    ): string {
+        return "DROP TABLE IF EXISTS `$tableName`;";
     }
 
-    public function getColumnNames(): array {
-        $result = [];
-        foreach($this->tableColumns as $column){
-            $result[] = $column->columnName;
-        }
-        return $result;
-    }
-
-    public function getPrimaryKeyColumnName(): string {
-        $result = "";
-        $primaryKeyColumn = $this->getPrimaryKeyColumn();
-        if($primaryKeyColumn!=null){
-            $result = $primaryKeyColumn->columnName;
-        }
-        return $result;
-    }
-
-    public function getPrimaryKeyColumn(): ?AcDDTableColumn {
-        $primaryKeyColumns = $this->getPrimaryKeyColumns();
-        return !empty($primaryKeyColumns) ? $primaryKeyColumns[0] : null;
-    }
-
-    public function getPrimaryKeyColumns(): array {
-        $result = [];
-        foreach ($this->tableColumns as $tableColumn) {
-            if ($tableColumn->isPrimaryKey()) {
-                $result[] = $tableColumn;
-            }
-        }
-        return $result;
-    }
-
-    public function getSearchQueryColumnNames(): array {
-        $result = [];
-        foreach ($this->getSearchQueryColumns() as $tableColumn) {
-            $result[] = $tableColumn->columnName;
-        }
-        return $result;
-    }
-
-    public function getSearchQueryColumns(): array {
-        $result = [];
-        foreach ($this->tableColumns as $tableColumn) {
-            if ($tableColumn->isInSearchQuery()) {
-                $result[] = $tableColumn;
-            }
-        }
-        return $result;
-    }
-
-    public function getForeignKeyColumns(): array {
-        $result = [];
-        foreach ($this->tableColumns as $tableColumn) {
-            if ($tableColumn->foreignKey) {
-                $result[] = $tableColumn;
-            }
-        }
-        return $result;
-    }
-
-    public function getPluralName(): string {
-        $result = $this->tableName;
-        foreach ($this->tableProperties as $property) {
-            if($property->propertyName == AcEnumDDTableProperty::PLURAL_NAME){
-                $result = $property->propertyValue;
-            }
-        }
-        return $result;
-    }
-
-    public function getSingularName(): string {
-        $result = $this->tableName;
-        foreach ($this->tableProperties as $property) {
-            if($property->propertyName == AcEnumDDTableProperty::SINGULAR_NAME){
-                $result = $property->propertyValue;
-            }
-        }
-        return $result;
-    }
-
-    public function getSelectDistinctColumns(): array {
-        $result = [];
+    /**
+     * Finds a column in this table by its name.
+     */
+    public function getColumn(string $columnName): ?AcDDTableColumn
+    {
         foreach ($this->tableColumns as $column) {
-            if($column->isSelectDistinct()){
-                $result[] = $column;
+            if ($column->columnName === $columnName) {
+                return $column;
             }
         }
+        return null;
+    }
+
+    /**
+     * Gets a list of all column names in this table.
+     *
+     * @return string[]
+     */
+    public function getColumnNames(): array
+    {
+        return array_map(fn($column) => $column->columnName, $this->tableColumns);
+    }
+
+    /**
+     * Generates a SQL CREATE TABLE statement for this table.
+     */
+    public function getCreateTableStatement(
+        AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown
+    ): string {
+        $columnDefinitions = [];
+
+        foreach ($this->tableColumns as $column) {
+            $def = $column->getColumnDefinitionForStatement(databaseType: $databaseType);
+            if ($def !== '') {
+                $columnDefinitions[] = $def;
+            }
+        }
+
+        // Add timestamp columns from global config if defined
+        if (AcDDConfig::$insertTimestampColumnKey !== '') {
+            $columnDefinitions[] = AcDDConfig::$insertTimestampColumnKey . " TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now'))";
+        }
+        if (AcDDConfig::$updateTimestampColumnKey !== '') {
+            $columnDefinitions[] = AcDDConfig::$updateTimestampColumnKey . " TEXT";
+        }
+        if (AcDDConfig::$deleteTimestampColumnKey !== '') {
+            $columnDefinitions[] = AcDDConfig::$deleteTimestampColumnKey . " TEXT";
+        }
+
+        // Add composite constraints from table properties
+        foreach ($this->tableProperties as $property) {
+            if ($property->propertyName === AcEnumDDTableProperty::Constraints) {
+                foreach ($property->propertyValue as $constraint) {
+                    if (isset($constraint['type']) && $constraint['type'] === AcEnumDDTableConstraint::CompositeUniqueKey) {
+                        $columnDefinitions[] = "UNIQUE (" . $constraint['value'] . ")";
+                    }
+                }
+            }
+        }
+
+        // Add foreign key constraints
+        foreach ($this->getForeignKeyRelationships() as $relationship) {
+            $constraint = "FOREIGN KEY ({$relationship->destinationColumn}) REFERENCES {$relationship->sourceTable}({$relationship->sourceColumn})";
+            if ($relationship->cascadeDeleteDestination) {
+                $constraint .= " ON DELETE CASCADE";
+            }
+            $columnDefinitions[] = $constraint;
+        }
+
+        $columnsSql = implode(', ', $columnDefinitions);
+        return "CREATE TABLE IF NOT EXISTS `$this->tableName` ($columnsSql);";
+    }
+
+    /**
+     * Gets the name of the primary key column (first one found).
+     */
+    public function getPrimaryKeyColumnName(): string
+    {
+        $pkColumn = $this->getPrimaryKeyColumn();
+        return $pkColumn ? $pkColumn->columnName : '';
+    }
+
+    /**
+     * Gets the first primary key column object.
+     */
+    public function getPrimaryKeyColumn(): ?AcDDTableColumn
+{
+    $pks = $this->getPrimaryKeyColumns();
+    return reset($pks) ?: null;   // reset returns first element or false
+}
+
+    /**
+     * Gets all columns that are part of the primary key.
+     *
+     * @return AcDDTableColumn[]
+     */
+    public function getPrimaryKeyColumns(): array
+    {
+        return array_filter($this->tableColumns, fn($col) => $col->isPrimaryKey());
+    }
+
+    /**
+     * Gets names of columns used for search queries (LIKE filters).
+     *
+     * @return string[]
+     */
+    public function getSearchQueryColumnNames(): array
+    {
+        return array_map(fn($col) => $col->columnName, $this->getSearchQueryColumns());
+    }
+
+    /**
+     * Gets columns marked for search queries.
+     *
+     * @return AcDDTableColumn[]
+     */
+    public function getSearchQueryColumns(): array
+    {
+        return array_filter($this->tableColumns, fn($col) => $col->isUseForRowLikeFilter());
+    }
+
+    /**
+     * Gets all columns that are foreign keys.
+     *
+     * @return AcDDTableColumn[]
+     */
+    public function getForeignKeyColumns(): array
+    {
+        return array_filter($this->tableColumns, fn($col) => $col->isForeignKey());
+    }
+
+    /**
+     * Gets foreign key relationships where this table is the destination.
+     *
+     * @return AcDDRelationship[]
+     */
+    public function getForeignKeyRelationships(): array
+    {
+        $result = [];
+        $dictionary = AcDataDictionary::getInstance();
+
+        foreach ($dictionary->relationships as $relData) {
+            if (isset($relData[AcDDRelationship::KEY_DESTINATION_TABLE]) &&
+                $relData[AcDDRelationship::KEY_DESTINATION_TABLE] === $this->tableName) {
+                $result[] = AcDDRelationship::instanceFromJson($relData);
+            }
+        }
+
         return $result;
     }
 
-    public function hasColumn(string $columnName): bool {        
-        return $this->getColumn(columnName:$columnName) != null ?? false;
+    /**
+     * Gets the plural name of the table (from properties or falls back to tableName).
+     */
+    public function getPluralName(): string
+    {
+        foreach ($this->tableProperties as $property) {
+            if ($property->propertyName === AcEnumDDTableProperty::PluralName) {
+                return $property->propertyValue;
+            }
+        }
+        return $this->tableName;
     }
 
-    public function fromJson(array $jsonData = []): static {
-        if (isset($jsonData[self::KEY_TABLE_COLUMNS]) && is_array($jsonData[self::KEY_TABLE_COLUMNS])) {
-            foreach ($jsonData[self::KEY_TABLE_COLUMNS] as $columnName => $columnData) {
+    /**
+     * Gets the singular name of the table (from properties or falls back to tableName).
+     */
+    public function getSingularName(): string
+    {
+        foreach ($this->tableProperties as $property) {
+            if ($property->propertyName === AcEnumDDTableProperty::SingularName) {
+                return $property->propertyValue;
+            }
+        }
+        return $this->tableName;
+    }
+
+    /**
+     * Gets columns marked for SELECT DISTINCT queries.
+     *
+     * @return AcDDTableColumn[]
+     */
+    public function getSelectDistinctColumns(): array
+    {
+        return array_filter($this->tableColumns, fn($col) => $col->isSelectDistinct());
+    }
+
+    /**
+     * Returns the name to use in FROM clause (view name if defined, otherwise table name).
+     */
+    public function getSelectQueryFromName(): string
+    {
+        $viewName = $this->getSqlViewName();
+        return $viewName !== '' ? $viewName : $this->tableName;
+    }
+
+    /**
+     * Gets the SQL view name from table properties (if defined).
+     */
+    public function getSqlViewName(): string
+    {
+        foreach ($this->tableProperties as $property) {
+            if ($property->propertyName === AcEnumDDTableProperty::SqlViewName) {
+                return $property->propertyValue;
+            }
+        }
+        return '';
+    }
+
+    /**
+     * Checks if the table has a column with the given name.
+     */
+    public function hasColumn(string $columnName): bool
+    {
+        foreach ($this->tableColumns as $col) {
+            if ($col->columnName === $columnName) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Populates this instance from JSON data (handles nested columns and properties).
+     */
+    public function fromJson(array $jsonData): self
+    {
+        $json = $jsonData;
+
+        // Handle tableColumns (map of columnName => columnData)
+        if (isset($json[self::KEY_TABLE_COLUMNS]) && is_array($json[self::KEY_TABLE_COLUMNS])) {
+            foreach ($json[self::KEY_TABLE_COLUMNS] as $columnName => $columnData) {
                 $column = AcDDTableColumn::instanceFromJson($columnData);
-                $column->table = $this;
-                $this->tableColumns[$columnName] = $column;
+                $column->table = $this; // Set back-reference
+                $this->tableColumns[] = $column;
             }
-            unset( $jsonData[self::KEY_TABLE_COLUMNS]);
+            unset($json[self::KEY_TABLE_COLUMNS]);
         }
 
-        if (isset($jsonData[self::KEY_TABLE_PROPERTIES]) && is_array($jsonData[self::KEY_TABLE_PROPERTIES])) {
-            foreach ($jsonData[self::KEY_TABLE_PROPERTIES] as $propertyName => $propertyData) {
-                $this->tableProperties[$propertyName] = AcDDTableProperty::instanceFromJson($propertyData);
+        // Handle tableProperties
+        if (isset($json[self::KEY_TABLE_PROPERTIES]) && is_array($json[self::KEY_TABLE_PROPERTIES])) {
+            foreach ($json[self::KEY_TABLE_PROPERTIES] as $propertyData) {
+                $this->tableProperties[] = AcDDTableProperty::instanceFromJson($propertyData);
             }
-            unset($jsonData[self::KEY_TABLE_PROPERTIES]);
+            unset($json[self::KEY_TABLE_PROPERTIES]);
         }
 
-        AcJsonUtils::setInstancePropertiesFromJsonData(instance: $this, jsonData: $jsonData);
+        AcJsonUtils::setInstancePropertiesFromJsonData($this, $json);
         return $this;
     }
 
-    public function toJson(): array {
-        return AcJsonUtils::getJsonDataFromInstance(instance: $this);
+    /**
+     * Serializes this table to a JSON-compatible array.
+     */
+    public function toJson(): array
+    {
+        return AcJsonUtils::getJsonDataFromInstance($this);
     }
 
-    public function __toString(): string {
+    /**
+     * Returns a pretty-printed JSON representation.
+     */
+    public function __toString(): string
+    {
         return json_encode($this->toJson(), JSON_PRETTY_PRINT);
     }
-
 }

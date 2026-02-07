@@ -1,7 +1,9 @@
 <?php
 
 namespace AcDataDictionary\Models;
+
 require_once 'AcDataDictionary.php';
+
 use AcDataDictionary\Models\AcDataDictionary;
 use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;

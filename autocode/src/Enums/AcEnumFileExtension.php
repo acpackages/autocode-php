@@ -145,4 +145,19 @@ enum AcEnumFileExtension: string {
     case Zip = 'ZIP';
     case SevenZ = '7Z';
     case ThreeGp = '3GP';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }

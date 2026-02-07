@@ -1,6 +1,6 @@
 <?php
 namespace AcWeb\ApiDocs\Models;
-
+require_once __DIR__ . './../../../../autocode/vendor/autoload.php';
 use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Enums\AcEnumHttpResponseCode;
 use Autocode\Utils\AcJsonUtils;
@@ -12,7 +12,7 @@ class AcApiDocResponse {
     const KEY_HEADERS = 'headers';
     const KEY_CONTENT = 'content';
     const KEY_LINKS = 'links';
-    public AcEnumHttpResponseCode $code = AcEnumHttpResponseCode.NotFound;
+    public AcEnumHttpResponseCode $code = AcEnumHttpResponseCode::NotFound;
     public string $description = '';
     public array $headers = [];
     #[AcBindJsonProperty(key: AcApiDocRoute::KEY_RESPONSES, skipInToJson:true)]

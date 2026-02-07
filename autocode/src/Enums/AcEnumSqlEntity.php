@@ -22,6 +22,21 @@ enum AcEnumSqlEntity: string {
     case DefaultValue = 'DEFAULT';
     case PartitionFunction = 'PARTITION_FUNCTION';
     case PartitionScheme = 'PARTITION_SCHEME';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+    
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

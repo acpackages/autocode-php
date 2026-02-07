@@ -24,6 +24,21 @@ enum AcEnumDDColumnProperty: string
     case Tags = "TAGS";
     case UniqueKey = "UNIQUE_KEY";
     case UseForRowLikeFilter = "USE_FOR_ROW_LIKE_FILTER";
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

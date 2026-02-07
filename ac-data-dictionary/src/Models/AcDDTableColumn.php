@@ -2,226 +2,463 @@
 
 namespace AcDataDictionary\Models;
 
-require_once __DIR__ . './../../../ac-extensions/vendor/autoload.php';
-require_once __DIR__ . './../Enums/AcEnumDDColumnProperty.php';
-require_once __DIR__ . './../Enums/AcEnumDDColumnType.php';
-require_once 'AcDDRelationship.php';
-require_once 'AcDDTable.php';
-require_once 'AcDDTableColumnProperty.php';
-require_once 'AcDataDictionary.php';
-use AcDataDictionary\Enums\AcEnumDDColumnProperty;
+use Autocode\Annotations\AcBindJsonProperty;
 use AcDataDictionary\Enums\AcEnumDDColumnType;
-use AcDataDictionary\Models\AcDDRelationship;
+use AcDataDictionary\Enums\AcEnumDDColumnProperty;
+use Autocode\Enums\AcEnumSqlDatabaseType;
+use Autocode\Utils\AcJsonUtils;
+use AcDataDictionary\Models\AcDataDictionary;
 use AcDataDictionary\Models\AcDDTable;
 use AcDataDictionary\Models\AcDDTableColumnProperty;
-use AcExtensions\AcExtensionMethods;
-use Autocode\Annotaions\AcBindJsonProperty;
-use Autocode\Utils\AcJsonUtils;
+use AcDataDictionary\Models\AcDDRelationship;
 
-class AcDDTableColumn {
-    const KEY_COLUMN_NAME = "columnName";
-    const KEY_COLUMN_PROPERTIES = "columnProperties";
-    const KEY_COLUMN_TYPE = "columnType";
-    const KEY_COLUMN_VALUE = "columnValue";
+/**
+ * Represents a single column within a database table definition.
+ *
+ * This class models all metadata for a column, including its name, data type,
+ * default value, and a rich set of properties that define its behavior
+ * (e.g. primary key, auto-increment, nullability). It also provides methods
+ * to generate SQL definitions for the column.
+ */
+class AcDDTableColumn
+{
+    public const KEY_COLUMN_NAME = 'columnName';
+    public const KEY_COLUMN_PROPERTIES = 'columnProperties';
+    public const KEY_COLUMN_TYPE = 'columnType';
+    public const KEY_COLUMN_VALUE = 'columnValue';
 
-    #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_NAME)]
-    public string $columnName = "";
+    /**
+     * The name of the database column.
+     */
+    #[AcBindJsonProperty(key: self::KEY_COLUMN_NAME)]
+    public string $columnName = '';
 
-    #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_PROPERTIES)]
+    /**
+     * A map of properties that define the column's behavior and metadata.
+     * Key is string representation of AcEnumDDColumnProperty, value is AcDDTableColumnProperty.
+     *
+     * @var array<string, AcDDTableColumnProperty>
+     */
+    #[AcBindJsonProperty(key: self::KEY_COLUMN_PROPERTIES)]
     public array $columnProperties = [];
 
-    #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_TYPE)]
-    public string $columnType = "TEXT";
+    /**
+     * The data type of the column.
+     */
+    #[AcBindJsonProperty(key: self::KEY_COLUMN_TYPE)]
+    public AcEnumDDColumnType $columnType = AcEnumDDColumnType::Text;
 
-    #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_VALUE)]
+    /**
+     * The current value of the column (used when representing a record's data).
+     */
+    #[AcBindJsonProperty(key: self::KEY_COLUMN_VALUE)]
     public mixed $columnValue = null;
 
-    public ?AcDDTable $table;
+    /**
+     * Back-reference to the parent table containing this column.
+     * Populated during table deserialization.
+     */
+    #[AcBindJsonProperty(skipInFromJson: true, skipInToJson: true)]
+    public ?AcDDTable $table = null;
 
-    public static function instanceFromJson(array $jsonData): self {
+    public function __construct()
+    {
+        // Empty constructor - properties have defaults
+    }
+
+    /**
+     * Factory: Retrieve a column definition from the data dictionary.
+     * Throws if not found (mimics Dart ! operator behavior).
+     */
+    public static function getInstance(
+        string $tableName,
+        string $columnName,
+        string $dataDictionaryName = 'default'
+    ): self {
+        $column = AcDataDictionary::getTableColumn(
+            tableName: $tableName,
+            columnName: $columnName,
+            dataDictionaryName: $dataDictionaryName
+        );
+
+        if ($column === null) {
+            throw new \RuntimeException("Column '$columnName' not found in table '$tableName'");
+        }
+
+        return $column;
+    }
+
+    /**
+     * Factory: Create a new AcDDTableColumn from JSON data.
+     */
+    public static function instanceFromJson(array $jsonData): self
+    {
         $instance = new self();
         $instance->fromJson($jsonData);
         return $instance;
     }
-    
-    public function checkInAutoNumber(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::CHECK_IN_AUTO_NUMBER,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::CHECK_IN_AUTO_NUMBER]->propertyValue ?? false) === true;
-        }
-        return $result;
+
+    /**
+     * Static helper: Generate ALTER TABLE DROP COLUMN statement.
+     */
+    public static function getDropColumnStatement(
+        string $tableName,
+        string $columnName,
+        AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown
+    ): string {
+        return "ALTER TABLE `$tableName` DROP COLUMN `$columnName`;";
     }
 
-    public function checkInModify(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::CHECK_IN_MODIFY,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::CHECK_IN_MODIFY]->propertyValue ?? false) === true;
-        }
-        return $result;
+    public function checkInAutoNumber(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::CheckInAutoNumber);
     }
 
-    public function checkInSave(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::CHECK_IN_SAVE,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::CHECK_IN_SAVE]->propertyValue ?? false) === true;
-        }
-        return $result;
+    public function checkInModify(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::CheckInModify);
     }
 
-    public function getAutoNumberLength(): int {
-        $result = 0;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::AUTO_NUMBER_LENGTH,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::AUTO_NUMBER_LENGTH]->propertyValue;
-        }
-        return $result;
-    }
-    
-    public function getAutoNumberPrefix(): string {
-        $result = "";
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::AUTO_NUMBER_PREFIX,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::AUTO_NUMBER_PREFIX]->propertyValue;
-        }
-        return $result;
+    public function checkInSave(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::CheckInSave);
     }
 
-    public function getAutoNumberPrefixLength(): int {
-        $prefix = $this->getAutoNumberPrefix();
-        return strlen($prefix);
-    }
-    
-    public function getDefaultValue(): mixed {
-        $result = null;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::DefaultValue,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::DefaultValue]->propertyValue;
-        }
-        return $result;
+    public function getAutoNumberLength(): int
+    {
+        return $this->getPropertyInt(AcEnumDDColumnProperty::AutoNumberLength);
     }
 
-    public function getColumnFormats(): array {
-        $result = [];
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::FORMAT,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::FORMAT]->propertyValue;
-        }
-        return $result;
-    }  
-    
-    public function getColumnTitle(): string {
-        $result = $this->columnName;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::COLUMN_TITLE,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::COLUMN_TITLE]->propertyValue;
-        }
-        return $result;
-    }  
-    
-    public function getForeignKeyRelationships(): array {
-        return AcDDRelationship::getInstances(destinationTable:$this->table->tableName, destinationColumn:$this->columnName);
+    public function getAutoNumberPrefix(): string
+    {
+        return $this->getPropertyString(AcEnumDDColumnProperty::AutoNumberPrefix);
     }
 
-    public function getSize(): string {
-        $result = 0;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::SIZE,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::SIZE]->propertyValue;
-        }
-        return $result;
-    }
-    
-    public function isAutoIncrement(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::AUTO_INCREMENT,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::AUTO_INCREMENT]->propertyValue ?? false) === true;
-        }
-        if($this->columnType == AcEnumDDColumnType::AutoIncrement){
-            $result = true;
-        }
-        return $result;
-    }
-    
-    public function isAutoNumber(): bool {
-        $result = false;
-        if($this->columnType == AcEnumDDColumnType::AUTO_NUMBER){
-            $result = true;
-        }
-        return $result;
+    public function getAutoNumberPrefixLength(): int
+    {
+        return strlen($this->getAutoNumberPrefix());
     }
 
-    public function isForeignKey(): bool {
-        return count(AcDDRelationship::getInstances(destinationTable:$this->table->tableName, destinationColumn:$this->columnName)) > 0;
+    public function getDefaultValue(): mixed
+    {
+        return $this->getPropertyValue(AcEnumDDColumnProperty::DefaultValue);
     }
 
-    public function isInSearchQuery(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::IN_SEARCH_QUERY,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::IN_SEARCH_QUERY]->propertyValue ?? false) === true;
+    /**
+     * @return string[]
+     */
+    public function getColumnFormats(): array
+    {
+        $value = $this->getPropertyValue(AcEnumDDColumnProperty::Format);
+
+        if ($value === null) {
+            return [];
         }
-        return $result;
-    }
-    
-    public function isNotNull(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::NotNull,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::NotNull]->propertyValue ?? false) === true;
+
+        if (is_string($value)) {
+            return [$value];
         }
-        return $result;
-    }
-    
-    public function isPrimaryKey(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::PrimaryKey,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::PrimaryKey]->propertyValue ?? false) === true;
+
+        if (is_array($value)) {
+            return array_values(array_filter($value, 'is_string'));
         }
-        return $result;
+
+        return [];
     }
 
-    public function isRequired(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::REQUIRED,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::REQUIRED]->propertyValue ?? false) === true;
-        }
-        return $result;
+    public function getColumnTitle(): string
+    {
+        $title = $this->getPropertyString(AcEnumDDColumnProperty::ColumnTitle);
+        return $title !== '' ? $title : $this->columnName;
     }
 
-    public function isSelectDistinct(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::IS_SELECT_DISTINCT,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::IS_SELECT_DISTINCT]->propertyValue ?? false) === true;
+    public function getAddColumnStatement(
+        string $tableName,
+        AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown
+    ): string {
+        $definition = $this->getColumnDefinitionForStatement($databaseType);
+        if ($definition === '') {
+            return '';
         }
-        return $result;
+
+        return "ALTER TABLE `$tableName` ADD COLUMN $definition;";
     }
 
+    public function getColumnDefinitionForStatement(
+        AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown
+    ): string {
+        $defaultValue = $this->getDefaultValue();
+        $size = $this->getSize();
 
-    public function isSetValuesNullBeforeDelete(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::SET_NULL_BEFORE_DELETE,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::SET_NULL_BEFORE_DELETE]->propertyValue ?? false) === true;
-        }
-        return $result;
-    }
+        $isAutoIncrementSet = false;
+        $isPrimaryKeySet = false;
+        $sqlType = '';
 
-    public function isUniqueKey(): bool {
-        $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::UNIQUE_KEY,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::UNIQUE_KEY]->propertyValue ?? false) === true;
-        }
-        return $result;
-    }    
-    
-    public function fromJson(array $jsonData): static {        
-        if (isset($jsonData[self::KEY_COLUMN_PROPERTIES]) && is_array($jsonData[self::KEY_COLUMN_PROPERTIES])) {
-            foreach ($jsonData[self::KEY_COLUMN_PROPERTIES] as $key => $value) {
-                $this->columnProperties[$key] = AcDDTableColumnProperty::instanceFromJson($value);
+        if ($databaseType === AcEnumSqlDatabaseType::MySql) {
+            switch ($this->columnType) {
+                case AcEnumDDColumnType::AutoIncrement:
+                    $sqlType = 'INT AUTO_INCREMENT PRIMARY KEY';
+                    $isAutoIncrementSet = true;
+                    $isPrimaryKeySet = true;
+                    break;
+                case AcEnumDDColumnType::Blob:
+                    $sqlType = $this->_blobType($size);
+                    break;
+                case AcEnumDDColumnType::Date:
+                    $sqlType = 'DATE';
+                    break;
+                case AcEnumDDColumnType::Datetime:
+                    $sqlType = 'DATETIME';
+                    break;
+                case AcEnumDDColumnType::Double:
+                    $sqlType = 'DOUBLE';
+                    break;
+                case AcEnumDDColumnType::Uuid:
+                    $sqlType = 'CHAR(36)';
+                    break;
+                case AcEnumDDColumnType::Integer:
+                    $sqlType = $this->_intType($size);
+                    break;
+                case AcEnumDDColumnType::Json:
+                    $sqlType = 'LONGTEXT';
+                    break;
+                case AcEnumDDColumnType::String:
+                    $size = $size > 0 ? $size : 255;
+                    $sqlType = "VARCHAR($size)";
+                    break;
+                case AcEnumDDColumnType::Text:
+                    $sqlType = $this->_textType($size);
+                    break;
+                case AcEnumDDColumnType::Time:
+                    $sqlType = 'TIME';
+                    break;
+                case AcEnumDDColumnType::Timestamp:
+                    $sqlType = 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
+                    break;
+                default:
+                    $sqlType = 'TEXT';
             }
-            unset($jsonData[self::KEY_COLUMN_PROPERTIES]);
+
+            $result = "`{$this->columnName}` $sqlType";
+
+            if ($this->isAutoIncrement() && !$isAutoIncrementSet) {
+                $result .= ' AUTO_INCREMENT';
+            }
+            if ($this->isPrimaryKey() && !$isPrimaryKeySet) {
+                $result .= ' PRIMARY KEY';
+            }
+            if ($this->isUniqueKey()) {
+                $result .= ' UNIQUE';
+            }
+            if ($this->isNotNull()) {
+                $result .= ' NOT NULL';
+            }
+
+            return $result;
         }
-        AcJsonUtils::setInstancePropertiesFromJsonData(instance: $this, jsonData: $jsonData);
+
+        if ($databaseType === AcEnumSqlDatabaseType::Sqlite) {
+            switch ($this->columnType) {
+                case AcEnumDDColumnType::AutoIncrement:
+                    $sqlType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                    $isAutoIncrementSet = true;
+                    $isPrimaryKeySet = true;
+                    break;
+                case AcEnumDDColumnType::Double:
+                    $sqlType = 'REAL';
+                    break;
+                case AcEnumDDColumnType::Blob:
+                    $sqlType = 'BLOB';
+                    break;
+                case AcEnumDDColumnType::Integer:
+                case AcEnumDDColumnType::YesNo:
+                case AcEnumDDColumnType::AutoIndex:
+                    $sqlType = 'INTEGER';
+                    break;
+                default:
+                    $sqlType = 'TEXT';
+            }
+
+            $result = "`{$this->columnName}` $sqlType";
+
+            if ($this->isAutoIncrement() && !$isAutoIncrementSet) {
+                $result .= ' AUTOINCREMENT';
+            }
+            if ($this->isPrimaryKey() && !$isPrimaryKeySet) {
+                $result .= ' PRIMARY KEY';
+            }
+            if ($this->isUniqueKey()) {
+                $result .= ' UNIQUE';
+            }
+            if ($this->isNotNull()) {
+                $result .= ' NOT NULL';
+            }
+
+            return $result;
+        }
+
+        // Fallback for unknown database type
+        return "`{$this->columnName}` TEXT";
+    }
+
+    private function _blobType(int $size): string
+    {
+        if ($size <= 255) return 'TINYBLOB';
+        if ($size <= 65535) return 'BLOB';
+        if ($size <= 16777215) return 'MEDIUMBLOB';
+        return 'LONGBLOB';
+    }
+
+    private function _textType(int $size): string
+    {
+        if ($size <= 255) return 'TINYTEXT';
+        if ($size <= 65535) return 'TEXT';
+        if ($size <= 16777215) return 'MEDIUMTEXT';
+        return 'LONGTEXT';
+    }
+
+    private function _intType(int $size): string
+    {
+        if ($size <= 255) return 'TINYINT';
+        if ($size <= 65535) return 'SMALLINT';
+        if ($size <= 16777215) return 'MEDIUMINT';
+        return 'BIGINT';
+    }
+
+    /**
+     * @return AcDDRelationship[]
+     */
+    public function getForeignKeyRelationships(): array
+    {
+        return AcDDRelationship::getInstances(
+            destinationTable: $this->table?->tableName ?? '',
+            destinationColumn: $this->columnName
+        );
+    }
+
+    public function getSize(): int
+    {
+        return $this->getPropertyInt(AcEnumDDColumnProperty::Size);
+    }
+
+    public function isAutoIncrement(): bool
+    {
+        if ($this->columnType === AcEnumDDColumnType::AutoIncrement) {
+            return true;
+        }
+        return $this->getPropertyBool(AcEnumDDColumnProperty::AutoIncrement);
+    }
+
+    public function isAutoNumber(): bool
+    {
+        return $this->columnType === AcEnumDDColumnType::AutoNumber;
+    }
+
+    public function isForeignKey(): bool
+    {
+        return !empty($this->getForeignKeyRelationships());
+    }
+
+    public function isUseForRowLikeFilter(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::UseForRowLikeFilter);
+    }
+
+    public function isNotNull(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::NotNull);
+    }
+
+    public function isPrimaryKey(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::PrimaryKey);
+    }
+
+    public function isRequired(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::Required);
+    }
+
+    public function isSelectDistinct(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::IsSelectDistinct);
+    }
+
+    public function isSetValuesNullBeforeDelete(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::SetNullBeforeDelete);
+    }
+
+    public function isUniqueKey(): bool
+    {
+        return $this->getPropertyBool(AcEnumDDColumnProperty::UniqueKey);
+    }
+
+    /**
+     * Populate this column from JSON data.
+     */
+    public function fromJson(array $jsonData): self
+    {
+        $json = $jsonData;
+
+        if (isset($json[self::KEY_COLUMN_PROPERTIES]) && is_array($json[self::KEY_COLUMN_PROPERTIES])) {
+            foreach ($json[self::KEY_COLUMN_PROPERTIES] as $key => $value) {
+                $property = AcDDTableColumnProperty::instanceFromJson($value);
+                $this->columnProperties[$key] = $property;
+            }
+            unset($json[self::KEY_COLUMN_PROPERTIES]);
+        }
+
+        if (isset($json[self::KEY_COLUMN_TYPE])) {
+            $this->columnType = AcEnumDDColumnType::fromValue($json[self::KEY_COLUMN_TYPE]);
+            unset($json[self::KEY_COLUMN_TYPE]);
+        }
+
+        AcJsonUtils::setInstancePropertiesFromJsonData($this, $json);
         return $this;
     }
-    
-    public function toJson(): array {
-        return AcJsonUtils::getJsonDataFromInstance(instance: $this);
+
+    /**
+     * Convert this column to JSON-compatible array.
+     */
+    public function toJson(): array
+    {
+        return AcJsonUtils::getJsonDataFromInstance($this);
     }
 
-    public function __toString(): string {
+    /**
+     * Returns pretty-printed JSON representation.
+     */
+    public function __toString(): string
+    {
         return json_encode($this->toJson(), JSON_PRETTY_PRINT);
     }
 
+    // -------------------------------------------------------------------------
+    // Internal helpers
+    // -------------------------------------------------------------------------
+
+    private function getPropertyBool(AcEnumDDColumnProperty $property): bool
+    {
+        $prop = $this->columnProperties[$property->value] ?? null;
+        return $prop && $prop->propertyValue === true;
+    }
+
+    private function getPropertyInt(AcEnumDDColumnProperty $property): int
+    {
+        $prop = $this->columnProperties[$property->value] ?? null;
+        return is_numeric($prop?->propertyValue) ? (int)$prop->propertyValue : 0;
+    }
+
+    private function getPropertyString(AcEnumDDColumnProperty $property): string
+    {
+        $prop = $this->columnProperties[$property->value] ?? null;
+        return is_string($prop?->propertyValue) ? $prop->propertyValue : '';
+    }
+
+    private function getPropertyValue(AcEnumDDColumnProperty $property): mixed
+    {
+        $prop = $this->columnProperties[$property->value] ?? null;
+        return $prop?->propertyValue;
+    }
 }

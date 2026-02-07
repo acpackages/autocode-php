@@ -69,6 +69,21 @@ enum AcEnumHttpResponseCode: int {
     case NotExtended = 510;
     case NetworkAuthenticationRequired = 511;
     case NetworkConnectionTimeoutError = 599;
+
+    public static function fromValue(int $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(int $other): bool
+    {
+        return $this->value === $other;
+    }
+    
+    public function toJson(): int
+    {
+        return $this->value;
+    }
 }
 
 
