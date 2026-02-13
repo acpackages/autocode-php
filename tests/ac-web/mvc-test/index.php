@@ -22,7 +22,7 @@ AcDataDictionary::registerDataDictionaryJsonString($dataDictionaryJson);
 // print_r(AcDataDictionary::$dataDictionaries);
 $acDataDictionaryAutoApi = new AcDataDictionaryAutoApi(acWeb: $app);
 $acDataDictionaryAutoApi->urlPrefix = '/api';
-// $acDataDictionaryAutoApi->includeTable('accounts');
+$acDataDictionaryAutoApi->includeTable('accounts');
 // $acDataDictionaryAutoApi->includeTable('apis');
 // $acDataDictionaryAutoApi->includeTable('companies');
 $acDataDictionaryAutoApi->generate();
@@ -49,5 +49,4 @@ AcSqlDatabase::$sqlConnection = $acSqlConnection;
 /* Database SQL End */
 
 $app->serve();
-// print_r($app);
 ?>

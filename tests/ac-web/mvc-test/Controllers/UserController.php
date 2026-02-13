@@ -20,7 +20,15 @@ class UserController {
     #[AcWebRoute(path: '/get', method: 'GET')]
     // #[Authorize(['admin'])]
     // #[Produces('application/json')]
-    public function getAllUser(#[AcWebValueFromQuery('id')] int $id): void {
+    public function getAllUser(): void {
+        echo json_encode([
+            'message' => 'Users list',
+            'data' => []
+        ]);
+    }
+
+    #[AcWebRoute(path: '/get-by-query', method: 'GET')]
+    public function getQueryUser(#[AcWebValueFromQuery('id')] string $id): void {
         echo json_encode([
             'message' => 'Users list',
             'data' => [$id]
