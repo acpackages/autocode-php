@@ -1,0 +1,701 @@
+{
+	"tables" : {
+		"customers" : {
+			 "table_name" : "customers",
+			 "table_columns" : {
+				"customer_id" : {
+					"column_name" : "customer_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						},
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Customer Id"
+						}
+					}
+				},
+				"first_name" : {
+					"column_name" : "first_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "First Name"
+						}
+					}
+				},
+				"last_name" : {
+					"column_name" : "last_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Last Name"
+						}
+					}
+				},
+				"company" : {
+					"column_name" : "company",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Company"
+						}
+					}
+				},
+				"city" : {
+					"column_name" : "city",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "City"
+						}
+					}
+				},
+				"country" : {
+					"column_name" : "country",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Country"
+						}
+					}
+				},
+				"phone_1" : {
+					"column_name" : "phone_1",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Phone 1"
+						}
+					}
+				},
+				"phone_2" : {
+					"column_name" : "phone_2",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Phone 2"
+						}
+					}
+				},
+				"email" : {
+					"column_name" : "email",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Email"
+						}
+					}
+				},
+				"subscription_date" : {
+					"column_name" : "subscription_date",
+					"column_type" : "date",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Subscription Date"
+						}
+					}
+				},
+				"website" : {
+					"column_name" : "website",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Website"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"singular_name" : {
+					"property_name" : "singular_name",
+					"property_value" :"customer"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"customers"
+				}
+			}
+		},
+		"leads" : {
+			 "table_name" : "leads",
+			 "table_columns" : {
+				"lead_id" : {
+					"column_name" : "lead_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						},
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Lead Id"
+						}
+					}
+				},
+				"lead_owner" : {
+					"column_name" : "lead_owner",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Owner"
+						}
+					}
+				},
+				"first_name" : {
+					"column_name" : "first_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "First Name"
+						}
+					}
+				},
+				"last_name" : {
+					"column_name" : "last_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Last Name"
+						}
+					}
+				},
+				"company" : {
+					"column_name" : "company",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Company"
+						}
+					}
+				},
+				"phone_1" : {
+					"column_name" : "phone_1",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Phone 1"
+						}
+					}
+				},
+				"phone_2" : {
+					"column_name" : "phone_2",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Phone 2"
+						}
+					}
+				},
+				"email_1" : {
+					"column_name" : "email_1",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Email 1"
+						}
+					}
+				},
+				"email_2" : {
+					"column_name" : "email_2",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Email 2"
+						}
+					}
+				},
+				"website" : {
+					"column_name" : "website",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Website"
+						}
+					}
+				},				
+				"source" : {
+					"column_name" : "source",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Source"
+						}
+					}
+				},
+				"deal_stage" : {
+					"column_name" : "deal_stage",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Deal Stage"
+						}
+					}
+				},
+				"notes" : {
+					"column_name" : "notes",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Notes"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"singular_name" : {
+					"property_name" : "singular_name",
+					"property_value" :"lead"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"leads"
+				}
+			}
+
+		},
+		"organizations" : {
+			 "table_name" : "organizations",
+			 "table_columns" : {
+				"organization_id" : {
+					"column_name" : "organization_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						},
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Organization Id"
+						}
+					}
+				},				
+				"name" : {
+					"column_name" : "name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Name"
+						}
+					}
+				},
+				"website" : {
+					"column_name" : "website",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Website"
+						}
+					}
+				},
+				"country" : {
+					"column_name" : "country",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Country"
+						}
+					}
+				},
+				"description" : {
+					"column_name" : "description",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Description"
+						}
+					}
+				},
+				"founded_year" : {
+					"column_name" : "founded_year",
+					"column_type" : "integer",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Founded Year"
+						}
+					}
+				},
+				"industry" : {
+					"column_name" : "industry",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Industry"
+						}
+					}
+				},
+				"no_of_employees" : {
+					"column_name" : "no_of_employees",
+					"column_type" : "integer",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Employees"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"singular_name" : {
+					"property_name" : "singular_name",
+					"property_value" :"lead"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"leads"
+				}
+			}
+
+		},
+		"people" : {
+			 "table_name" : "people",
+			 "table_columns" : {
+				"people_id" : {
+					"column_name" : "people_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						},
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "People Id"
+						}
+					}
+				},
+				"first_name" : {
+					"column_name" : "first_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "First Name"
+						}
+					}
+				},
+				"last_name" : {
+					"column_name" : "last_name",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Last Name"
+						}
+					}
+				},
+				"sex" : {
+					"column_name" : "sex",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Gender"
+						}
+					}
+				},
+				"email" : {
+					"column_name" : "email",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Email 1"
+						}
+					}
+				},
+				"phone" : {
+					"column_name" : "phone",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Phone"
+						}
+					}
+				},
+				"dob" : {
+					"column_name" : "dob",
+					"column_type" : "date",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Birth Date"
+						}
+					}
+				},				
+				"job_title" : {
+					"column_name" : "job_title",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Job"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"singular_name" : {
+					"property_name" : "singular_name",
+					"property_value" :"people"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"people"
+				}
+			}
+		},
+		"products" : {
+			 "table_name" : "products",
+			 "table_columns" : {
+				"product_id" : {
+					"column_name" : "product_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Product Id"
+						},
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						}
+					}
+				},
+				"name" : {
+					"column_name" : "name",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Name"
+						}
+					}
+				},
+				"description" : {
+					"column_name" : "description",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Description"
+						}
+					}
+				},
+				"brand" : {
+					"column_name" : "brand",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Brand"
+						}
+					}
+				},
+				"category" : {
+					"column_name" : "category",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Category"
+						}
+					}
+				},
+				"price" : {
+					"column_name" : "price",
+					"column_type" : "double",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Price"
+						}
+					}
+				},
+				"currency" : {
+					"column_name" : "currency",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Currency"
+						}
+					}
+				},				
+				"stock" : {
+					"column_name" : "stock",
+					"column_type" : "double",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Stock"
+						}
+					}
+				},
+				"ean" : {
+					"column_name" : "ean",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "EAN"
+						}
+					}
+				},
+				"color" : {
+					"column_name" : "color",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Color"
+						}
+					}
+				},
+				"size" : {
+					"column_name" : "size",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Size"
+						}
+					}
+				},
+				"availability" : {
+					"column_name" : "availability",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Availability"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"singular_name" : {
+					"property_name" : "singular_name",
+					"property_value" :"product"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"products"
+				}
+			}
+		},
+		"product_categories" : {
+			 "table_name" : "product_categories",
+			 "table_columns" : {
+				"category_id" : {
+					"column_name" : "category_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Product Category Id"
+						},
+						"primary_key" : {
+							"property_name" : "primary_key",
+							"property_value" : true
+						}
+					}
+				},
+				"parent_category_id" : {
+					"column_name" : "parent_category_id",
+					"column_type" : "uuid",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Parent Category Id"
+						}
+					}
+				},
+				"name" : {
+					"column_name" : "name",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Name"
+						}
+					}
+				},
+				"description" : {
+					"column_name" : "description",
+					"column_type" : "text",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Description"
+						}
+					}
+				},
+				"is_active" : {
+					"column_name" : "is_active",
+					"column_type" : "string",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Is Active?"
+						}
+					}
+				},
+				"created_at" : {
+					"column_name" : "created_at",
+					"column_type" : "datetime",
+					"column_properties" : {
+						"column_title" : {
+							"property_name" : "column_title",
+							"property_value" : "Created on"
+						}
+					}
+				}
+			},
+			"table_properties" : {
+				"category_id" : {
+					"property_name" : "singular_name",
+					"property_value" :"product_category"
+				},
+				"plural_name" : {
+					"property_name" : "plural_name",
+					"property_value" :"product_categories"
+				}
+			}
+		}
+	},
+	"version":2
+}
