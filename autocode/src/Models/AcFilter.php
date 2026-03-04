@@ -14,7 +14,7 @@ class AcFilter
     public string $key = '';
 
     #[AcBindJsonProperty(key: self::KEY_OPERATOR)]
-    public AcEnumConditionOperator $operator = AcEnumConditionOperator::UNKNOWN;
+    public AcEnumConditionOperator $operator = AcEnumConditionOperator::Unknown;
 
     #[AcBindJsonProperty(key: self::KEY_VALUE)]
     public mixed $value = null;

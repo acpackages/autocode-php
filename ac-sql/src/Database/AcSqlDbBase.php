@@ -25,7 +25,7 @@ class AcSqlDbBase {
     public AcDataDictionary $acDataDictionary;
     public AcDDTable $acDDTable;
     public ?AcBaseSqlDao $dao;
-    public string $databaseType = AcEnumSqlDatabaseType::Unknown;
+    public AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown;
     public string $dataDictionaryName = "default";
     public AcEvents $events;
     public AcLogger $logger;    

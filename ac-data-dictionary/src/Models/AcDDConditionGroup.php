@@ -49,7 +49,7 @@ class AcDDConditionGroup
      * The logical operator that joins the items in the conditions list.
      */
     #[AcBindJsonProperty(key: self::KEY_OPERATOR)]
-    public AcEnumLogicalOperator $operator = AcEnumLogicalOperator::UNKNOWN;
+    public AcEnumLogicalOperator $operator = AcEnumLogicalOperator::Unknown;
 
     public function __construct()
     {

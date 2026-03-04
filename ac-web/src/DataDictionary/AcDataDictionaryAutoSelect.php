@@ -93,13 +93,13 @@ class AcDataDictionaryAutoSelect
                 $queryColumns = $this->acDDTable->getSearchQueryColumnNames();
                 $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::Or);
                 foreach ($queryColumns as $columnName) {
-                    $acDDSelectStatement->addCondition(columnName: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->get["query"]);
+                    $acDDSelectStatement->addCondition(key: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->get["query"]);
                 }
                 $acDDSelectStatement->endGroup();
             }
             foreach ($this->acDDTable->tableColumns as $acDDTableColumn) {
                 if (AcExtensionMethods::arrayContainsKey(key: $acDDTableColumn->columnName, array: $acWebRequest->get)) {
-                    $acDDSelectStatement->addCondition(columnName: $acDDTableColumn->columnName, operator: AcEnumDDConditionOperator::EqualTo, value: $acWebRequest->get[$acDDTableColumn->columnName]);
+                    $acDDSelectStatement->addCondition(key: $acDDTableColumn->columnName, operator: AcEnumDDConditionOperator::EqualTo, value: $acWebRequest->get[$acDDTableColumn->columnName]);
                 }
             }
             if (AcExtensionMethods::arrayContainsKey(key: "order_by", array: $acWebRequest->get)) {

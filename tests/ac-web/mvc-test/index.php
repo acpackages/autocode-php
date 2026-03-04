@@ -47,6 +47,6 @@ $acSqlConnection = AcSqlConnection::instanceFromJson(jsonData: [
 AcSqlDatabase::$sqlConnection = $acSqlConnection;
 
 /* Database SQL End */
-
+// print_r($app->routeDefinitions);
 $app->serve();
 ?>

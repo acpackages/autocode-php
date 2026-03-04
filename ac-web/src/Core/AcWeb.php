@@ -49,7 +49,7 @@ use ReflectionMethod;
 class AcWeb
 {
     public AcApiDoc $acApiDoc;
-    private array $routeDefinitions = [];
+    public array $routeDefinitions = [];
     private array $staticFiles = [];
     public string $urlPrefix = "";
 
@@ -382,7 +382,7 @@ class AcWeb
                 // echo "<br>$route->method   ==>  " . $route->url . " Request Details  " . $request->method . "   ==>   " . $request->url;
 
                 // echo "<br>Route Match ==>  " . ($this->matchPath($route->url, $request->url) ? "Yes" : "No");
-                if (!$foundHandler && $route->method == $request->method && $this->matchPath($route->url, $request->url)) {
+                if (!$foundHandler && $route->method == $request->method && ($route->url == $request->url || $this->matchPath($route->url, $request->url))) {
                     $routeDefinition = $route;
                     break;
                 }

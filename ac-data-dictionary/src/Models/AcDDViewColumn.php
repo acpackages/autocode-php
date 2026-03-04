@@ -56,7 +56,7 @@ class AcDDViewColumn
      * The data type of the column as defined in the view.
      */
     #[AcBindJsonProperty(key: self::KEY_COLUMN_TYPE)]
-    public AcEnumDDColumnType $columnType = AcEnumDDColumnType::UNKNOWN;
+    public AcEnumDDColumnType $columnType = AcEnumDDColumnType::Unknown;
 
     /**
      * The current value of the column (used when representing a record's data).

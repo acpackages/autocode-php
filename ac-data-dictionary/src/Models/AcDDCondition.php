@@ -46,7 +46,7 @@ class AcDDCondition
      * The comparison operator to be used.
      */
     #[AcBindJsonProperty(key: self::KEY_OPERATOR)]
-    public AcEnumConditionOperator $operator = AcEnumConditionOperator::UNKNOWN;
+    public AcEnumConditionOperator $operator = AcEnumConditionOperator::Unknown;
 
     /**
      * The value to compare against the column's data.
