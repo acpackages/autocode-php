@@ -2,14 +2,14 @@
 
 namespace Autocode\Enums;
 
-class AcEnumSqlDatabaseType {
-    const MARIADB = "mariadb";
-    const MSSQL = "mssql";
-    const MYSQL = "mysql";
-    const ORACLE = "oracle";
-    const POSTGRESQL = "postgresql";
-    const SQLITE = "sqlite";
-    const UNKNOWN = "unknown";
+enum AcEnumSqlDatabaseType: string {
+    case MariaDB = 'MARIADB';
+    case MsSql = 'MSSQL';
+    case MySql = 'MYSQL';
+    case Oracle = 'ORACLE';
+    case PostgreSql = 'POSTGRE_SQL';
+    case Sqlite = 'SQLITE';
+    case Unknown = 'UNKNOWN';
 }
 
 ?>

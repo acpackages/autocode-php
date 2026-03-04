@@ -8,7 +8,7 @@ require_once 'AcResult.php';
 
 class AcHookResult extends AcResult {
 
-    const KEY_CONTINUE_OPERATION = "continue_operation";
+    const KEY_CONTINUE_OPERATION = "continueOperation";
     const KEY_CHANGES = "changes";
 
     #[AcBindJsonProperty(key: AcHookResult::KEY_CONTINUE_OPERATION)]

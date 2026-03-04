@@ -19,10 +19,10 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDTableColumn {
-    const KEY_COLUMN_NAME = "column_name";
-    const KEY_COLUMN_PROPERTIES = "column_properties";
-    const KEY_COLUMN_TYPE = "column_type";
-    const KEY_COLUMN_VALUE = "column_value";
+    const KEY_COLUMN_NAME = "columnName";
+    const KEY_COLUMN_PROPERTIES = "columnProperties";
+    const KEY_COLUMN_TYPE = "columnType";
+    const KEY_COLUMN_VALUE = "columnValue";
 
     #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_NAME)]
     public string $columnName = "";
@@ -31,7 +31,7 @@ class AcDDTableColumn {
     public array $columnProperties = [];
 
     #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_TYPE)]
-    public string $columnType = "text";
+    public string $columnType = "TEXT";
 
     #[AcBindJsonProperty(key: AcDDTableColumn::KEY_COLUMN_VALUE)]
     public mixed $columnValue = null;
@@ -91,8 +91,8 @@ class AcDDTableColumn {
     
     public function getDefaultValue(): mixed {
         $result = null;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::DEFAULT_VALUE,$this->columnProperties)){
-            $result = $this->columnProperties[AcEnumDDColumnProperty::DEFAULT_VALUE]->propertyValue;
+        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::DefaultValue,$this->columnProperties)){
+            $result = $this->columnProperties[AcEnumDDColumnProperty::DefaultValue]->propertyValue;
         }
         return $result;
     }
@@ -130,7 +130,7 @@ class AcDDTableColumn {
         if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::AUTO_INCREMENT,$this->columnProperties)){
             $result = ($this->columnProperties[AcEnumDDColumnProperty::AUTO_INCREMENT]->propertyValue ?? false) === true;
         }
-        if($this->columnType == AcEnumDDColumnType::AUTO_INCREMENT){
+        if($this->columnType == AcEnumDDColumnType::AutoIncrement){
             $result = true;
         }
         return $result;
@@ -158,16 +158,16 @@ class AcDDTableColumn {
     
     public function isNotNull(): bool {
         $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::NOT_NULL,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::NOT_NULL]->propertyValue ?? false) === true;
+        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::NotNull,$this->columnProperties)){
+            $result = ($this->columnProperties[AcEnumDDColumnProperty::NotNull]->propertyValue ?? false) === true;
         }
         return $result;
     }
     
     public function isPrimaryKey(): bool {
         $result = false;
-        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::PRIMARY_KEY,$this->columnProperties)){
-            $result = ($this->columnProperties[AcEnumDDColumnProperty::PRIMARY_KEY]->propertyValue ?? false) === true;
+        if(AcExtensionMethods::arrayContainsKey(AcEnumDDColumnProperty::PrimaryKey,$this->columnProperties)){
+            $result = ($this->columnProperties[AcEnumDDColumnProperty::PrimaryKey]->propertyValue ?? false) === true;
         }
         return $result;
     }

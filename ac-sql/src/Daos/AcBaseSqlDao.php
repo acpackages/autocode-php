@@ -22,7 +22,7 @@ class AcBaseSqlDao {
     protected AcSqlConnection $sqlConnection;
 
     public function __construct() {
-        $this->logger = new AcLogger(logType: AcEnumLogType::PRINT,logMessages:false);
+        $this->logger = new AcLogger(logType: AcEnumLogType::Print,logMessages:false);
         $this->sqlConnection = new AcSqlConnection();
     }
 
@@ -71,7 +71,7 @@ class AcBaseSqlDao {
         return $result;
     }
 
-    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::UNKNOWN, ?array $parameters = []): AcSqlDaoResult {
+    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::Unknown, ?array $parameters = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult();
         return $result;
     }    
@@ -119,7 +119,7 @@ class AcBaseSqlDao {
         return $result;
     }
 
-    public function getRows(string $statement, ?string $condition = "", ?array $parameters = [],?string $mode = AcEnumDDSelectMode::LIST, ?array $columnFormats = [] ): AcSqlDaoResult {
+    public function getRows(string $statement, ?string $condition = "", ?array $parameters = [],?AcEnumDDSelectMode $mode = AcEnumDDSelectMode::List, ?array $columnFormats = [] ): AcSqlDaoResult {
         $result = new AcSqlDaoResult();
         return $result;
     }

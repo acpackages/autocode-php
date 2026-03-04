@@ -2,13 +2,15 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDColumnFormat {
-    const DATE = "date";
-    const ENCRYPT = "encrypt";
-    const HIDE_COLUMN = "hide_column";
-    const JSON = "json";
-    const LOWERCASE = "lowercase";
-    const UPPERCASE = "uppercase";
+enum AcEnumDDColumnFormat:string 
+{
+  case Date = "DATE";
+  case Encrypt = "ENCRYPT";
+  case HideColumn = "HIDE_COLUMN";
+  case Json = "JSON";
+  case Lowercase = "LOWERCASE";
+  case Uppercase = "UPPERCASE";
 }
+
 
 ?>

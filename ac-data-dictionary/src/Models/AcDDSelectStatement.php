@@ -15,18 +15,18 @@ use Autocode\Utils\AcJsonUtils;
 class AcDDSelectStatement
 {
     const KEY_CONDITION = "condition";
-    const KEY_CONDITION_GROUP = "condition_group";
-    const KEY_DATABASE_TYPE = "database_type";
-    const KEY_DATA_DICTIONARY_NAME = "data_dictionary_name";
-    const KEY_EXCLUDE_COLUMNS = "exclude_columns";
-    const KEY_INCLUDE_COLUMNS = "include_columns";
-    const KEY_ORDER_BY = "order_by";
-    const KEY_PAGE_NUMBER = "page_number";
-    const KEY_PAGE_SIZE = "page_size";
+    const KEY_CONDITION_GROUP = "conditionGroup";
+    const KEY_DATABASE_TYPE = "databaseType";
+    const KEY_DATA_DICTIONARY_NAME = "dataDictionaryName";
+    const KEY_EXCLUDE_COLUMNS = "excludeColumns";
+    const KEY_INCLUDE_COLUMNS = "includeColumns";
+    const KEY_ORDER_BY = "orderBy";
+    const KEY_PAGE_NUMBER = "pageNumber";
+    const KEY_PAGE_SIZE = "pageSize";
     const KEY_PARAMETERS = "parameters";
-    const KEY_SELECT_STATEMENT = "select_statement";
-    const KEY_SQL_STATEMENT = "sql_statement";
-    const KEY_TABLE_NAME = "table_name";
+    const KEY_SELECT_STATEMENT = "selectStatement";
+    const KEY_SQL_STATEMENT = "sqlStatement";
+    const KEY_TABLE_NAME = "tableName";
 
     #[AcBindJsonProperty(skipInToJson: true, skipInFromJson: true)]
     public AcDDTable $acDDTable;
@@ -70,7 +70,7 @@ class AcDDSelectStatement
     #[AcBindJsonProperty(key: AcDDSelectStatement::KEY_TABLE_NAME)]
     public string $tableName = "";
 
-    public static function generateSqlStatement(?string $selectStatement = "", ?string $condition = "", ?string $orderBy = "", ?int $pageNumber = 0, ?int $pageSize = 0, ?string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string
+    public static function generateSqlStatement(?string $selectStatement = "", ?string $condition = "", ?string $orderBy = "", ?int $pageNumber = 0, ?int $pageSize = 0, ?string $databaseType = AcEnumSqlDatabaseType::Unknown): string
     {
         $sqlStatement = $selectStatement;
         if ($condition != "") {
@@ -276,7 +276,7 @@ class AcDDSelectStatement
         $likeValue = strtolower($acDDCondition->value);
         $jsonColumn = "value";
         $conditionParts = [];
-        if ($acDDTableColumn->columnType == AcEnumDDColumnType::JSON) {
+        if ($acDDTableColumn->columnType == AcEnumDDColumnType::Json) {
             if ($includeStart) {
                 $parameter1 = "@parameter" . count($this->parameters);
                 $this->parameters[$parameter1] = "%\"$jsonColumn\":\"$likeValue%\"%";

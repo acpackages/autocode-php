@@ -7,12 +7,12 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDRelationship {
-    public const KEY_CASCADE_DELETE_DESTINATION = "cascade_delete_destination";
-    public const KEY_CASCADE_DELETE_SOURCE = "cascade_delete_source";
-    public const KEY_DESTINATION_COLUMN = "destination_column";
-    public const KEY_DESTINATION_TABLE = "destination_table";
-    public const KEY_SOURCE_COLUMN = "source_column";
-    public const KEY_SOURCE_TABLE = "source_table";
+    public const KEY_CASCADE_DELETE_DESTINATION = "cascadeDeleteDestination";
+    public const KEY_CASCADE_DELETE_SOURCE = "cascadeDeleteSource";
+    public const KEY_DESTINATION_COLUMN = "destinationColumn";
+    public const KEY_DESTINATION_TABLE = "destinationTable";
+    public const KEY_SOURCE_COLUMN = "sourceColumn";
+    public const KEY_SOURCE_TABLE = "sourceTable";
 
     #[AcBindJsonProperty(key: AcDDFunction::KEY_CASCADE_DELETE_DESTINATION)]
     public bool $cascadeDeleteDestination = false;

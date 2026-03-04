@@ -2,12 +2,12 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDSelectMode {
-    const ALL = "all";
-    const COUNT = "count";
-    const FIRST = "first";
-    const LIST = "list";
-    const LIST_WITH_COUNT = "list_with_count";
+enum AcEnumDDSelectMode: string {
+    case All = 'ALL';
+    case Count = 'COUNT';
+    case First = 'FIRST';
+    case List = 'LIST';
+    case ListWithCount = 'LIST_WITH_COUNT';
 }
 
 ?>

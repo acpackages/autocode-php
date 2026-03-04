@@ -42,7 +42,7 @@ class AcDataDictionaryAutoSelectDistinct{
         $countParameter->required = false;
         $countParameter->in = "query";
         $acApiDocRoute->addParameter(parameter: $countParameter);
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::SELECT, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::Select, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }  

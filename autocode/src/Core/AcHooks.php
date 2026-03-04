@@ -11,13 +11,13 @@ use Exception;
 class AcHooks {
     private static array $hooks = [];
 
-    public static function execute(string $hookName, &...$args): AcHookExecutionResult {
+    public static function execute(string $hook, &...$args): AcHookExecutionResult {
         $result = new AcHookExecutionResult();
         try {
             $functionResults = [];
             $continueOperation = true;
-            if (isset(self::$hooks[$hookName])) {
-                $functionsToExecute =self::$hooks[$hookName];
+            if (isset(self::$hooks[$hook])) {
+                $functionsToExecute =self::$hooks[$hook];
                 foreach ($functionsToExecute as $functionId => $fun) {
                     if($continueOperation){
                         $functionResult = null;
@@ -49,19 +49,19 @@ class AcHooks {
         return $result;
     }
 
-    public static function subscribe(string $hookName, callable $fun): string {
-        if (!array_key_exists($hookName, self::$hooks)) {
-            self::$hooks[$hookName] = [];
+    public static function subscribe(string $hook, callable $fun): string {
+        if (!array_key_exists($hook, self::$hooks)) {
+            self::$hooks[$hook] = [];
         }
         $subscriptionId = Autocode::uniqueId();
-        self::$hooks[$hookName][$subscriptionId] = $fun;
+        self::$hooks[$hook][$subscriptionId] = $fun;
         return $subscriptionId;
     }
 
     public function unsubscribe(string $subscriptionId):void {
-        foreach ($this->hooks as $hookName => $eventFunctions) {
+        foreach ($this->hooks as $hook => $eventFunctions) {
             if (array_key_exists($subscriptionId, $eventFunctions)) {
-                $this->hooks[$hookName] = AcExtensionMethods::arrayRemove($eventFunctions,$eventFunctions[$subscriptionId]);
+                $this->hooks[$hook] = AcExtensionMethods::arrayRemove($eventFunctions,$eventFunctions[$subscriptionId]);
             }
         }
     }

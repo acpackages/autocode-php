@@ -10,6 +10,7 @@ require_once 'AcSchemaDataDictionary.php';
 use AcSql\Models\AcSqlDaoResult;
 use Autocode\Models\AcResult;
 use AcExtensions\AcExtensionMethods;
+use Autocode\Enums\AcEnumDDSqlEntity;
 use AcDataDictionary\Models\AcDataDictionary;
 use AcDataDictionary\Models\AcDDTable;
 use AcDataDictionary\Models\AcDDTableColumn;
@@ -20,7 +21,6 @@ use AcSql\Database\TblSchemaDetails;
 use AcSql\Database\TblSchemaLogs;
 use AcSql\Database\AcSMDataDictionary;
 use Autocode\Enums\AcEnumSqlDatabaseType;
-use AcDataDictionary\Enums\AcEnumDDSqlEntity;
 use Exception;
 
 class AcSqlDbSchemaManager extends AcSqlDbBase { 
@@ -94,7 +94,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                         $result->setFromResult($dropResult,'Error executing drop statement',logger:$this->logger);
                     }
                     $this->saveSchemaLogEntry([
-                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::FUNCTION,
+                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Function,
                         TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDFunction->functionName,
                         TblSchemaLogs::AC_SCHEMA_OPERATION => 'drop',
                         TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $dropResult->status,
@@ -112,7 +112,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $result->setFromResult($createResult,logger:$this->logger);
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::FUNCTION,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Function,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDFunction->functionName,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -137,7 +137,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
         try {
             $continueOperation = true;
             $this->logger->log(args: "Creating database relationships...");
-            if ($this->databaseType == AcEnumSqlDatabaseType::MYSQL) {
+            if ($this->databaseType == AcEnumSqlDatabaseType::MySql) {
                 $disableCheckStatement = "SET FOREIGN_KEY_CHECKS = 0;";
                 $this->logger->log("Executing disable check statement...",$disableCheckStatement);
                 $setCheckResult = $this->dao->executeStatement($disableCheckStatement);
@@ -169,7 +169,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                                 $this->logger->log("Executed drop relation statement successfully.");
                             }
                             $this->saveSchemaLogEntry([
-                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::RELATIONSHIP,
+                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Relationship,
                                 TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $row['constraint_name'],
                                 TblSchemaLogs::AC_SCHEMA_OPERATION => 'drop',
                                 TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $dropResponse->status,
@@ -200,7 +200,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $this->logger->log("Relationship created successfully");
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::RELATIONSHIP,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Relationship,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDRelationship->sourceTable.".".$acDDRelationship->sourceColumn.">".$acDDRelationship->destinationTable.".".$acDDRelationship->destinationColumn,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -240,7 +240,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                         $result->setFromResult($dropResult,logger:$this->logger);
                     }
                     $this->saveSchemaLogEntry([
-                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::STORED_PROCEDURE,
+                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::StoredProcedure,
                         TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDStoredProcedure->storedProcedureName,
                         TblSchemaLogs::AC_SCHEMA_OPERATION => 'drop',
                         TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $dropResult->status,
@@ -258,7 +258,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $result->setFromResult($createResult,logger:$this->logger);
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::STORED_PROCEDURE,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::StoredProcedure,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDStoredProcedure->storedProcedureName,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -297,7 +297,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                         $result->setFromResult($createResult,logger:$this->logger);
                     }
                     $this->saveSchemaLogEntry([
-                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::TABLE,
+                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Table,
                         TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDTable->tableName,
                         TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                         TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -336,7 +336,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                         $result->setFromResult($dropResult,logger:$this->logger);
                     }
                     $this->saveSchemaLogEntry([
-                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::TRIGGER,
+                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Trigger,
                         TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDTrigger->triggerName,
                         TblSchemaLogs::AC_SCHEMA_OPERATION => 'drop',
                         TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $dropResult->status,
@@ -354,7 +354,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $result->setFromResult($createResult,logger:$this->logger);
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::TRIGGER,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Trigger,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDTrigger->triggerName,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -395,7 +395,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                         $result->setFromResult($dropResult,logger:$this->logger);
                     }
                     $this->saveSchemaLogEntry([
-                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::VIEW,
+                        TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::View,
                         TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDView->viewName,
                         TblSchemaLogs::AC_SCHEMA_OPERATION => 'drop',
                         TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $dropResult->status,
@@ -413,7 +413,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $errorViews[] = $acDDView;
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::VIEW,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::View,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDView->viewName,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -442,7 +442,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                             $retryViews[] = $acDDView;
                         }
                         $this->saveSchemaLogEntry([
-                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::VIEW,
+                            TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::View,
                             TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $acDDView->viewName,
                             TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                             TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -745,7 +745,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                                 $result->setFromResult($createResult,logger:$this->logger);
                             }
                             $this->saveSchemaLogEntry([
-                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::TABLE,
+                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Table,
                                 TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $tableName,
                                 TblSchemaLogs::AC_SCHEMA_OPERATION => 'create',
                                 TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,
@@ -776,7 +776,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
                                                 $result->setFromResult($createResult,logger:$this->logger);
                                             }
                                             $this->saveSchemaLogEntry([
-                                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::TABLE,
+                                                TblSchemaLogs::AC_SCHEMA_ENTITY_TYPE => AcEnumDDSqlEntity::Table,
                                                 TblSchemaLogs::AC_SCHEMA_ENTITY_NAME => $tableName,
                                                 TblSchemaLogs::AC_SCHEMA_OPERATION => 'modify',
                                                 TblSchemaLogs::AC_SCHEMA_OPERATION_RESULT => $createResult->status,

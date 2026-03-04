@@ -13,9 +13,9 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDTable {
-    const KEY_TABLE_COLUMNS = "table_columns";
-    const KEY_TABLE_NAME = "table_name";
-    const KEY_TABLE_PROPERTIES = "table_properties";
+    const KEY_TABLE_COLUMNS = "tableColumns";
+    const KEY_TABLE_NAME = "tableName";
+    const KEY_TABLE_PROPERTIES = "tableProperties";
 
     #[AcBindJsonProperty(key: AcDDTable::KEY_TABLE_COLUMNS)]
     public array $tableColumns = [];

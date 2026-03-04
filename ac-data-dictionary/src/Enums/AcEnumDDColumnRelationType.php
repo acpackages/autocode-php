@@ -1,11 +1,10 @@
 <?php
 
 namespace AcDataDictionary\Enums;
-
-class AcEnumDDColumnRelationType {
-    const ANY = "any";
-    const SOURCE = "source";
-    const DESTINATION = "destination";
+enum AcEnumDDColumnRelationType: string {
+    case Any = 'ANY';
+    case Source = 'SOURCE';
+    case Destination = 'DESTINATION';
 }
 
 ?>

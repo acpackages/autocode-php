@@ -2,13 +2,13 @@
 
 namespace ApiDocs\Enums;
 
-class AcEnumApiDataType {
-    const ARRAY = "array";
-    const BOOLEAN = "boolean";
-    const INTEGER = "integer";
-    const OBJECT = "object";
-    const STRING = "string";
-    const NUMBER = "number";
+enum AcEnumApiDataType: string {
+    case Array = 'array';
+    case Boolean = 'boolean';
+    case Integer = 'integer';
+    case Object = 'object';
+    case String = 'string';
+    case Number = 'number';
 }
 
 ?>

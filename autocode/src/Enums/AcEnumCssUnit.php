@@ -2,13 +2,13 @@
 
 namespace Autocode\Enums;
 
-class AcEnumCssUnit {
-    const PX = 'px';
-    const CM = 'cm';
-    const MM = 'mm';
-    const IN = 'in';
-    const PT = 'pt';
-    const PC = 'pc';
+enum AcEnumCssUnit: string {
+    case Px = 'PX';
+    case Cm = 'CM';
+    case Mm = 'MM';
+    case In = 'IN';
+    case Pt = 'PT';
+    case Pc = 'PC';
 }
 
 ?>

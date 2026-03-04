@@ -2,11 +2,11 @@
 
 namespace Autocode\Enums;
 
-class AcEnumEnvironment {
-    const DEVELOPMENT = 'development';
-    const LOCAL = 'local';
-    const PRODUCTION = 'production';
-    const STAGING = 'staging';
+enum AcEnumEnvironment: string {
+    case Development = 'DEVELOPMENT';
+    case Local = 'LOCAL';
+    case Production = 'PRODUCTION';
+    case Staging = 'STAGING';
 }
 
 ?>

@@ -2,12 +2,12 @@
 
 namespace Autocode\Enums;
 
-class AcEnumLogType {
-    const CONSOLE = 'console';
-    const PRINT = 'print';
-    const HTML = 'html';
-    const SQLITE = 'sqlite';
-    const TEXT = 'text';
+enum AcEnumLogType: string {
+    case Console = 'CONSOLE';
+    case Print = 'PRINT';
+    case Html = 'HTML';
+    case Sqlite = 'SQLITE';
+    case Text = 'TEXT';
 }
 
 ?>

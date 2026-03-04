@@ -1,5 +1,6 @@
 <?php
 namespace AcWeb\DataDictionary;
+require_once __DIR__ . './../../../autocode/vendor/autoload.php';
 use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Models\AcDDTable;
 use AcSql\Database\AcSqlDbTable;
@@ -33,9 +34,9 @@ class AcDataDictionaryAutoDelete{
         $parameter->in = "path";
         $acApiDocRoute->addParameter($parameter);
         $acApiDocResponse = new AcApiDocResponse();
-        $acApiDocResponse->code = AcEnumHttpResponseCode::OK;
+        $acApiDocResponse->code = AcEnumHttpResponseCode::Ok;
         $acApiDocResponse->description = "Successfull operation";
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::DELETE, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::Delete, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }        

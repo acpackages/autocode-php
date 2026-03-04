@@ -7,11 +7,11 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDTrigger {
-    const KEY_ROW_OPERATION = "row_operation";
-    const KEY_TABLE_NAME = "table_name";
-    const KEY_TRIGGER_CODE = "trigger_code";
-    const KEY_TRIGGER_EXECUTION = "trigger_execution";
-    const KEY_TRIGGER_NAME = "trigger_name";
+    const KEY_ROW_OPERATION = "rowOperation";
+    const KEY_TABLE_NAME = "tableName";
+    const KEY_TRIGGER_CODE = "triggerCode";
+    const KEY_TRIGGER_EXECUTION = "triggerExecution";
+    const KEY_TRIGGER_NAME = "triggerName";
 
     #[AcBindJsonProperty(key: AcDDTrigger::KEY_ROW_OPERATION)]
     public string $rowOperation = "";

@@ -94,7 +94,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function deleteRows(string $tableName, string $condition = "", array $parameters = []): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::DELETE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Delete);
         try {
             $statement = "DELETE FROM {$tableName} " . ($condition ? "WHERE {$condition}" : "");
             $db = $this->getConnectionObject();
@@ -131,7 +131,7 @@ class AcMysqlDao extends AcBaseSqlDao
         return $result;
     }
 
-    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::UNKNOWN, ?array $parameters = []): AcSqlDaoResult
+    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::Unknown, ?array $parameters = []): AcSqlDaoResult
     {
         $result = new AcSqlDaoResult(operation: $operation);
         try {
@@ -149,15 +149,15 @@ class AcMysqlDao extends AcBaseSqlDao
     {
         foreach ($columnFormats as $key => $formats) {
             if (AcExtensionMethods::arrayContainsKey(key: $key, array: $row)) {
-                if (in_array(AcEnumDDColumnFormat::ENCRYPT, $formats)) {
+                if (in_array(AcEnumDDColumnFormat::Encrypt, $formats)) {
                     $row[$key] = AcEncryption::decrypt($row[$key]);
                 }
-                if (in_array(AcEnumDDColumnFormat::JSON, $formats)) {
+                if (in_array(AcEnumDDColumnFormat::Json, $formats)) {
                     if ($row[$key] != null && $row != "") {
                         $row[$key] = json_decode($row[$key]);
                     }
                 }
-                if (in_array(AcEnumDDColumnFormat::HIDE_COLUMN, $formats)) {
+                if (in_array(AcEnumDDColumnFormat::HideColumn, $formats)) {
                     unset($row[$key]);
                 }
             }
@@ -291,16 +291,16 @@ class AcMysqlDao extends AcBaseSqlDao
         return $result;
     }
 
-    public function getRows(?string $statement, ?string $condition = "", ?array $parameters = [], ?string $mode = AcEnumDDSelectMode::LIST , ?array $columnFormats = []): AcSqlDaoResult
+    public function getRows(?string $statement, ?string $condition = "", ?array $parameters = [], ?AcEnumDDSelectMode $mode = AcEnumDDSelectMode::List , ?array $columnFormats = []): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             $db = $this->getConnectionObject();
             if ($condition != "") {
                 $statement .= " WHERE $condition";
             }
             $parameterValues = [];
-            if ($mode == AcEnumDDSelectMode::COUNT) {
+            if ($mode == AcEnumDDSelectMode::Count) {
                 $statement = "SELECT COUNT(*) AS records_count FROM ($statement) AS records_list";
             }
             $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
@@ -310,11 +310,11 @@ class AcMysqlDao extends AcBaseSqlDao
             $stmt->execute($parameterValues);
             $result->rows = [];
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-            if ($mode == AcEnumDDSelectMode::LIST) {                
+            if ($mode == AcEnumDDSelectMode::List) {                
                 foreach ($rows as $row) {
                     $result->rows[] = $this->formatRow(row: $row, columnFormats: $columnFormats);
                 }
-            } else if ($mode == AcEnumDDSelectMode::COUNT) { 
+            } else if ($mode == AcEnumDDSelectMode::Count) { 
                 if(sizeof($rows)>0){
                     $countRow = $rows[0];
                     $result->totalRows = $countRow['records_count'];
@@ -329,7 +329,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function getTableColumns(string $tableName): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             $db = $this->getConnectionObject();
             $stmt = $db->prepare("DESCRIBE `{$tableName}`");
@@ -337,13 +337,13 @@ class AcMysqlDao extends AcBaseSqlDao
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $properties = [];
                 if ($row["Null"] != "YES") {
-                    $properties[AcEnumDDColumnProperty::NOT_NULL] = false;
+                    $properties[AcEnumDDColumnProperty::NotNull->value] = false;
                 }
                 if ($row["Key"] == "PRI") {
-                    $properties[AcEnumDDColumnProperty::PRIMARY_KEY] = true;
+                    $properties[AcEnumDDColumnProperty::PrimaryKey->value] = true;
                 }
                 if ($row["Default"] != null) {
-                    $properties[AcEnumDDColumnProperty::DEFAULT_VALUE] = $row["Default"];
+                    $properties[AcEnumDDColumnProperty::DefaultValue->value] = $row["Default"];
                 }
                 $result->rows[] = [
                     AcDDTableColumn::KEY_COLUMN_NAME => $row["Field"],
@@ -360,7 +360,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function getViewColumns(string $viewName): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             $db = $this->getConnectionObject();
             $stmt = $db->prepare("DESCRIBE `{$viewName}`");
@@ -368,13 +368,13 @@ class AcMysqlDao extends AcBaseSqlDao
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
                 $properties = [];
                 if ($row["Null"] != "YES") {
-                    $properties[AcEnumDDColumnProperty::NOT_NULL] = false;
+                    $properties[AcEnumDDColumnProperty::NotNull->value] = false;
                 }
                 if ($row["Key"] == "PRI") {
-                    $properties[AcEnumDDColumnProperty::PRIMARY_KEY] = true;
+                    $properties[AcEnumDDColumnProperty::PrimaryKey->value] = true;
                 }
                 if ($row["Default"] != null) {
-                    $properties[AcEnumDDColumnProperty::DEFAULT_VALUE] = $row["Default"];
+                    $properties[AcEnumDDColumnProperty::DefaultValue->value] = $row["Default"];
                 }
                 $result->rows[] = [
                     AcDDViewColumn::KEY_COLUMN_NAME => $row["Field"],
@@ -391,7 +391,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function insertRow(string $tableName, array $row): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::INSERT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Insert);
         try {
             $columns = [];
             $values = [];
@@ -420,7 +420,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function insertRows(string $tableName, array $rows): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::INSERT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Insert);
         try {
             $statements = [];
             $parameters = [];
@@ -454,7 +454,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function updateRow(string $tableName, array $row, string $condition = "", array $parameters = []): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UPDATE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Update);
         try {
             $setValues = [];
             $index = -1;
@@ -485,7 +485,7 @@ class AcMysqlDao extends AcBaseSqlDao
 
     public function updateRows(string $tableName, array $rowsWithConditions): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UPDATE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Update);
         try {
             $statements = [];
             $index = -1;

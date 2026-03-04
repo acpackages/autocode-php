@@ -23,10 +23,10 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDataDictionary {
-    public const KEY_DATA_DICTIONARIES = "data_dictionaries";
+    public const KEY_DATA_DICTIONARIES = "dataDictionaries";
     public const KEY_FUNCTIONS = "functions";
     public const KEY_RELATIONSHIPS = "relationships";
-    public const KEY_STORED_PROCEDURES = "stored_procedures";
+    public const KEY_STORED_PROCEDURES = "storedProcedures";
     public const KEY_TABLES = "tables";
     public const KEY_TRIGGERS = "triggers";
     public const KEY_VERSION = "version";

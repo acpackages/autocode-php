@@ -8,7 +8,7 @@ require_once 'AcBackgroundFile.php';
 use Autocode\enums\AcEnumLogType;
 
 class AcLogger {
-    private string $logType;
+    private AcEnumLogType $logType;
     private bool $logMessages;
     private string $prefix;
     private string $logDirectory;
@@ -27,7 +27,7 @@ class AcLogger {
         "success" => "Green"
     ];
 
-    public function __construct(?bool $logMessages = true, ?string $prefix = "", ?string $logDirectory = "logs", ?string $logFileName = "", ?string $logType = AcEnumLogType::CONSOLE) {
+    public function __construct(?bool $logMessages = true, ?string $prefix = "", ?string $logDirectory = "logs", ?string $logFileName = "", ?AcEnumLogType $logType = AcEnumLogType::Console) {
         $this->logMessages = $logMessages;
         $this->prefix = $prefix;
         $this->logDirectory = $logDirectory;
@@ -77,7 +77,7 @@ class AcLogger {
 
     public function closeLogFile(): static {
         if ($this->logFileCreated && $this->logFile) {
-            if ($this->logType === AcEnumLogType::HTML) {
+            if ($this->logType === AcEnumLogType::Html) {
                 $this->logFile->writeAsString("\n\t\t</table>\n\t</body>\n</html>");
             }
             $this->logFile->close();
@@ -88,7 +88,7 @@ class AcLogger {
     private function createLogFile(): static {
         if (php_sapi_name() !== 'cli') {
             $this->logFile = new AcBackgroundFile($this->logFilePath);
-            if ($this->logType === AcEnumLogType::HTML) {
+            if ($this->logType === AcEnumLogType::Html) {
                 $this->logFile->writeAsString("<html lang=\"eng\">\n\t<body>\n\t\t<table>");
             }
             $this->logFileCreated = true;
@@ -122,9 +122,9 @@ class AcLogger {
                 if(is_array($message)) {
                     $message = json_encode($message);
                 }
-                if ($this->logType !== AcEnumLogType::CONSOLE && $this->logType !== AcEnumLogType::PRINT) {
+                if ($this->logType !== AcEnumLogType::Console && $this->logType !== AcEnumLogType::Print) {
                     $this->writeToFile($message, $type);
-                } else if ($this->logType == AcEnumLogType::PRINT) {
+                } else if ($this->logType == AcEnumLogType::Print) {
                     $this->printMessage($message, $type);
                 } else {
                     $this->consoleMessage($message, $type);
@@ -144,7 +144,7 @@ class AcLogger {
             $timestamp = date("Y-m-d H:i:s");
             $message = is_string($message) ? $message : json_encode($message, JSON_PRETTY_PRINT);
             
-            if ($this->logType === AcEnumLogType::HTML) {
+            if ($this->logType === AcEnumLogType::Html) {
                 $this->writeHtml($timestamp, $message, $type);
             } else {
                 $this->writeText($timestamp, $message, $type);

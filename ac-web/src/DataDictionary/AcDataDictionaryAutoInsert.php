@@ -30,11 +30,11 @@ class AcDataDictionaryAutoInsert
         $content = new AcApiDocContent();
         $content->encoding = "application/json";
         $contentSchema = [
-            "type" => AcEnumApiDataType::OBJECT,
+            "type" => AcEnumApiDataType::Object->value,
             "properties" => [
                 "row" => $schema,
                 "rows" => [
-                    "type" => AcEnumApiDataType::ARRAY,
+                    "type" => AcEnumApiDataType::Array->value,
                     "items" => $schema
                 ]
             ]
@@ -43,7 +43,7 @@ class AcDataDictionaryAutoInsert
         $requestBody = new AcApiDocRequestBody();
         $requestBody->addContent(content: $content);
         $acApiDocRoute->requestBody = $requestBody;
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::INSERT, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::Insert, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }    

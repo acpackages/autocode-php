@@ -7,8 +7,8 @@ use Autocode\Annotaions\AcBindJsonProperty;
 require_once 'AcResult.php';
 
 class AcHookExecutionResult extends AcResult {
-    const KEY_CONTINUE_OPERATION = "continue_operation";
-    const KEY_HAS_RESULTS = "has_results";
+    const KEY_CONTINUE_OPERATION = "continueOperation";
+    const KEY_HAS_RESULTS = "hasResults";
     const KEY_RESULTS = "results";
 
     #[AcBindJsonProperty(key: AcHookExecutionResult::KEY_CONTINUE_OPERATION)]

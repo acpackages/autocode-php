@@ -6,12 +6,12 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDViewColumn {
-    public const KEY_COLUMN_NAME = "column_name";
-    public const KEY_COLUMN_PROPERTIES = "column_properties";
-    public const KEY_COLUMN_TYPE = "column_type";
-    public const KEY_COLUMN_VALUE = "column_value";
-    public const KEY_COLUMN_SOURCE = "column_source";
-    public const KEY_COLUMN_SOURCE_NAME = "column_source_name";
+    public const KEY_COLUMN_NAME = "columnName";
+    public const KEY_COLUMN_PROPERTIES = "columnProperties";
+    public const KEY_COLUMN_TYPE = "columnType";
+    public const KEY_COLUMN_VALUE = "columnValue";
+    public const KEY_COLUMN_SOURCE = "columnSource";
+    public const KEY_COLUMN_SOURCE_NAME = "columnSourceName";
 
     #[AcBindJsonProperty(key: AcDDViewColumn::KEY_COLUMN_NAME)]
     public string $columnName = "";

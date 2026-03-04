@@ -14,6 +14,7 @@ use AcDataDictionary\Models\AcDDTableProperty;
 use AcDataDictionary\Models\AcDDTableRowEvent;
 use AcSql\Daos\AcBaseSqlDao;
 use AcSql\Daos\AcMysqlDao;
+use AcSql\Daos\AcSqliteDao;
 use Autocode\Enums\AcEnumSqlDatabaseType;
 use AcSql\Models\AcSqlConnection;
 use Autocode\AcEvents;
@@ -24,7 +25,7 @@ class AcSqlDbBase {
     public AcDataDictionary $acDataDictionary;
     public AcDDTable $acDDTable;
     public ?AcBaseSqlDao $dao;
-    public string $databaseType = AcEnumSqlDatabaseType::UNKNOWN;
+    public string $databaseType = AcEnumSqlDatabaseType::Unknown;
     public string $dataDictionaryName = "default";
     public AcEvents $events;
     public AcLogger $logger;    
@@ -35,11 +36,15 @@ class AcSqlDbBase {
         $this->dataDictionaryName = $dataDictionaryName;
         $this->sqlConnection = AcSqlDatabase::$sqlConnection;        
         $this->acDataDictionary = AcDataDictionary::getInstance(dataDictionaryName:$dataDictionaryName);
-        $this->logger = new AcLogger(logType:AcEnumLogType::PRINT,logMessages:false);
-        if($this->databaseType == AcEnumSqlDatabaseType::MYSQL){
+        $this->logger = new AcLogger(logType:AcEnumLogType::Print,logMessages:false);
+        if($this->databaseType == AcEnumSqlDatabaseType::MySql){
             $this->dao = new AcMysqlDao();
-            $this->dao->setSqlConnection($this->sqlConnection);
         }
+        else if($this->databaseType == AcEnumSqlDatabaseType::Sqlite){
+            $this->dao = new AcSqliteDao();
+        }
+        $this->dao->setSqlConnection($this->sqlConnection);
+
     }
     
 }

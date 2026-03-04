@@ -2,14 +2,14 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDRowOperation {
-    const DELETE = "delete";
-    const FORMAT = "format";
-    const INSERT = "insert";
-    const SAVE = "save";
-    const SELECT = "select";
-    const UPDATE = "update";
-    const UNKNOWN = "unknown";
+enum AcEnumDDRowOperation: string {
+    case Delete = 'DELETE';
+    case Format = 'FORMAT';
+    case Insert = 'INSERT';
+    case Save = 'SAVE';
+    case Select = 'SELECT';
+    case Update = 'UPDATE';
+    case Unknown = 'UNKNOWN';
 }
 
 ?>

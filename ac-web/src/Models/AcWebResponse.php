@@ -12,8 +12,8 @@ class AcWebResponse {
     const KEY_COOKIES = 'cookies';
     const KEY_CONTENT = 'content';
     const KEY_HEADERS = 'headers';
-    const KEY_RESPONSE_CODE = 'response_code';
-    const KEY_RESPONSE_TYPE = 'response_type';
+    const KEY_RESPONSE_CODE = 'responseCode';
+    const KEY_RESPONSE_TYPE = 'responseType';
     const KEY_SESSION = 'session';
     public array $cookies=[];  
     public mixed $content;

@@ -2,24 +2,25 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDColumnType {
-    const AUTO_INCREMENT = "auto_increment";
-    const AUTO_NUMBER = "auto_number";
-    const BLOB = "blob";
-    const DATE = "date";
-    const DATETIME = "datetime";
-    const DOUBLE = "double";
-    const ENCRYPTED = "encrypted";
-    const INTEGER = "integer";
-    const JSON = "json";
-    const MEDIA_JSON = "media_json";
-    const PASSWORD = "password";
-    const STRING = "string";
-    const TEXT = "text";
-    const TIME = "time";
-    const TIMESTAMP = "timestamp";
-    const USER_DEFINED_FUNCTION = "user_defined_function";
-    const UUID = "uuid";
+enum AcEnumDDColumnType: string {
+    case AutoIncrement = 'AUTO_INCREMENT';
+    case AutoNumber = 'AUTO_NUMBER';
+    case AutoIndex = 'AUTO_INDEX';
+    case Blob = 'BLOB';
+    case Date = 'DATE';
+    case Datetime = 'DATETIME';
+    case Double = 'DOUBLE';
+    case Encrypted = 'ENCRYPTED';
+    case Integer = 'INTEGER';
+    case Json = 'JSON';
+    case Password = 'PASSWORD';
+    case String = 'STRING';
+    case Text = 'TEXT';
+    case Time = 'TIME';
+    case Timestamp = 'TIMESTAMP';
+    case Unknown = 'UNKNOWN';
+    case Uuid = 'UUID';
+    case YesNo = 'YES_NO';
 }
 
 ?>

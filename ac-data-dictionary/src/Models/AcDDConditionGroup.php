@@ -10,7 +10,7 @@ use Autocode\Utils\AcJsonUtils;
 
 class AcDDConditionGroup
 {
-    const KEY_DATABASE_TYPE = "database_type";
+    const KEY_DATABASE_TYPE = "databaseType";
     const KEY_CONDITIONS = "conditions";
     const KEY_OPERATOR = "operator";
 

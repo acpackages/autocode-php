@@ -10,7 +10,7 @@ class AcCronJob {
     const KEY_DURATION = "duration";
     const KEY_EXECUTION = "execution";
     const KEY_ID = "id";
-    const KEY_LAST_EXECUTION_TIME = "last_execution_time";
+    const KEY_LAST_EXECUTION_TIME = "lastExecutionTime";
 
     public string $id;
     public string $execution;

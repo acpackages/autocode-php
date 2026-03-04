@@ -10,7 +10,7 @@ class AcWebRequest {
     const KEY_GET = 'get';
     const KEY_HEADERS = 'headers';
     const KEY_METHOD = 'method';
-    const KEY_PATH_PAREMETERS = 'path_parameters';
+    const KEY_PATH_PAREMETERS = 'pathParameters';
     const KEY_POST = 'post';
     const KEY_SESSION = 'session';
     const KEY_URL = 'url';

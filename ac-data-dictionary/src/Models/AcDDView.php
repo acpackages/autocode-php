@@ -10,9 +10,9 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDView {
-    public const KEY_VIEW_NAME = "view_name";
-    public const KEY_VIEW_COLUMNS = "view_columns";
-    public const KEY_VIEW_QUERY = "view_query";
+    public const KEY_VIEW_NAME = "viewName";
+    public const KEY_VIEW_COLUMNS = "viewColumns";
+    public const KEY_VIEW_QUERY = "viewQuery";
 
     #[AcBindJsonProperty(key: AcDDView::KEY_VIEW_NAME)]
     public string $viewName = "";

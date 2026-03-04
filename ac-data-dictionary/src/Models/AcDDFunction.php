@@ -8,8 +8,8 @@ use Autocode\Utils\AcJsonUtils;
 
 
 class AcDDFunction {
-    public const KEY_FUNCTION_NAME = "function_name";
-    public const KEY_FUNCTION_CODE = "function_code";
+    public const KEY_FUNCTION_NAME = "functionName";
+    public const KEY_FUNCTION_CODE = "functionCode";
 
     #[AcBindJsonProperty(key: AcDDFunction::KEY_FUNCTION_NAME)]
     public string $functionName = "";

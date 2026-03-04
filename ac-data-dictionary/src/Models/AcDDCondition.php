@@ -8,8 +8,8 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDCondition {
-    const KEY_DATABASE_TYPE = "database_type";
-    const KEY_COLUMN_NAME = "column_name";
+    const KEY_DATABASE_TYPE = "databaseType";
+    const KEY_COLUMN_NAME = "columnName";
     const KEY_OPERATOR = "operator";
     const KEY_VALUE = "value";
     
