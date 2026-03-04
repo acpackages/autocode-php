@@ -79,7 +79,7 @@ class AcMssqlDao extends AcBaseSqlDao
     }
 
     public function deleteRows(string $tableName, string $condition = "", array $parameters = []): AcSqlDaoResult {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::DELETE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Delete);
         try {
             $statement = "DELETE FROM [$tableName] " . ($condition ? "WHERE $condition" : "");
             $db = $this->getConnectionObject();
@@ -113,7 +113,7 @@ class AcMssqlDao extends AcBaseSqlDao
         return $result;
     }
 
-    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::UNKNOWN, ?array $parameters = []): AcSqlDaoResult {
+    public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::Unknown, ?array $parameters = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult(operation: $operation);
         try {
             $db = $this->getConnectionObject();
@@ -245,7 +245,7 @@ class AcMssqlDao extends AcBaseSqlDao
         return $result;
     }
 
-    public function getRows(string $tableName, ?string $condition = "", ?array $parameters = []): AcSqlDaoResult {
+    public function getRows(string $tableName, ?string $condition = "", ?array $parameters = [],?AcEnumDDSelectMode $mode = AcEnumDDSelectMode::List, ?array $columnFormats = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult();
         try {
             $statement = "SELECT * FROM {$tableName} " . ($condition ? "WHERE {$condition}" : "");

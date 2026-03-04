@@ -5,6 +5,7 @@
     "autoload": {
         "psr-4": {
             "Autocode\\": "src/Core/",
+            "Autocode\\Annotations": "src/Annotations/",
             "Autocode\\Enums\\": "src/Enums/",
             "Autocode\\Models\\": "src/Models/",
             "Autocode\\Utils\\": "src/Utils/"

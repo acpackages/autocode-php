@@ -4,6 +4,7 @@ namespace ApiDocs\Utils;
 require_once __DIR__ ."./../Enums/AcEnumApiDataFormat.php";
 require_once __DIR__ ."./../Enums/AcEnumApiDataType.php";
 use AcDataDictionary\Enums\AcEnumDDColumnType;
+use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Models\AcDDTable;
 use AcWeb\ApiDocs\Models\AcApiDoc;
 use AcWeb\ApiDocs\Models\AcApiDocContent;
@@ -21,38 +22,38 @@ use ReflectionProperty;
 class AcApiDocUtils
 {
 
-    public static function getApiDataFormatFromDataDictionaryDataType(string $dataType)
+    public static function getApiDataFormatFromDataDictionaryDataType(AcEnumDDColumnType $dataType)
     {
         $result = "";        
-        if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AUTO_INCREMENT,AcEnumDDColumnType::INTEGER])){
-            $result =AcEnumApiDataFormat::INT64;
+        if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AutoIncrement,AcEnumDDColumnType::Integer])){
+            $result =AcEnumApiDataFormat::Int64->value;
         }
-        else if($dataType == AcEnumDDColumnType::DOUBLE){
-            $result =AcEnumApiDataFormat::DOUBLE;
+        else if($dataType == AcEnumDDColumnType::Double){
+            $result =AcEnumApiDataFormat::Double->value;
         }
-        else if($dataType == AcEnumDDColumnType::DATE){
-            $result =AcEnumApiDataFormat::DATE;
+        else if($dataType == AcEnumDDColumnType::Date){
+            $result =AcEnumApiDataFormat::Date->value;
         }
-        else if($dataType == AcEnumDDColumnType::DATETIME){
-            $result =AcEnumApiDataFormat::DATETIME;
+        else if($dataType == AcEnumDDColumnType::Datetime){
+            $result =AcEnumApiDataFormat::DateTime->value;
         }
-        else if($dataType == AcEnumDDColumnType::PASSWORD){
-            $result =AcEnumApiDataFormat::PASSWORD;
+        else if($dataType == AcEnumDDColumnType::Password){
+            $result =AcEnumApiDataFormat::Password->value;
         }
         return $result;
     }
 
-    public static function getApiDataTypeFromDataDictionaryDataType(string $dataType)
+    public static function getApiDataTypeFromDataDictionaryDataType(AcEnumDDColumnType $dataType)
     {
-        $result = AcEnumApiDataType::STRING;        
-        if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AUTO_INCREMENT,AcEnumDDColumnType::INTEGER])){
-            $result =AcEnumApiDataType::INTEGER;
+        $result = AcEnumApiDataType::String;        
+        if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::AutoIncrement,AcEnumDDColumnType::Integer])){
+            $result =AcEnumApiDataType::Integer->value;
         }
-        else if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::JSON,AcEnumDDColumnType::MEDIA_JSON])){
-            $result =AcEnumApiDataType::OBJECT;
+        else if(in_array(needle: $dataType, haystack: [AcEnumDDColumnType::Json])){
+            $result =AcEnumApiDataType::Object->value;
         }
-        else if($dataType == AcEnumDDColumnType::DOUBLE){
-            $result =AcEnumApiDataType::NUMBER;
+        else if($dataType == AcEnumDDColumnType::Double){
+            $result =AcEnumApiDataType::Number->value;
         }
         return $result;
     }
@@ -192,34 +193,34 @@ class AcApiDocUtils
         return ['$ref' => "#/components/schemas/{$schemaName}"];
     }
 
-    public static function getApiDocRouteResponsesForOperation(string $operation,AcDDTable $acDDTable,AcApiDoc &$acApiDoc): array{
+    public static function getApiDocRouteResponsesForOperation(AcEnumDDRowOperation $operation,AcDDTable $acDDTable,AcApiDoc &$acApiDoc): array{
         $schema = AcApiDocUtils::getApiModelRefFromAcDDTable(acDDTable: $acDDTable, acApiDoc: $acApiDoc);
         $responses = [];
         $jsonContent = new AcApiDocContent();
         $jsonContent->encoding = "application/json";
         $contentSchema = [
-            "type" => AcEnumApiDataType::OBJECT,
+            "type" => AcEnumApiDataType::Object->value,
             "properties" => [
                 "code" => [
-                    "type" => AcEnumApiDataType::INTEGER,
+                    "type" => AcEnumApiDataType::Integer->value,
                     "enum" => [1,2,3]
                 ],
                 "status" => [
-                    "type" => AcEnumApiDataType::STRING,
+                    "type" => AcEnumApiDataType::String->value,
                     "enum" => ["success","failure"]
                 ],
                 "message" => [
-                    "type" => AcEnumApiDataType::STRING
+                    "type" => AcEnumApiDataType::String->value
                 ],
                 "rows" => [
-                    "type" => AcEnumApiDataType::ARRAY,
+                    "type" => AcEnumApiDataType::Array->value,
                     "items" => $schema
                 ]
             ]
         ];
         $jsonContent->schema = $contentSchema;
         $acApiDocResponse = new AcApiDocResponse();
-        $acApiDocResponse->code = AcEnumHttpResponseCode::OK;
+        $acApiDocResponse->code = AcEnumHttpResponseCode::Ok;
         $acApiDocResponse->description = "Successfull operation";
         $acApiDocResponse->addContent($jsonContent); 
         $responses[] = $acApiDocResponse;

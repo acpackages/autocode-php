@@ -21,7 +21,7 @@ class AcSqlDbFunction extends AcSqlDbBase{
         $this->acDDFunction = AcDataDictionary::getFunction(functionName: $functionName, dataDictionaryName: $dataDictionaryName);
     }    
 
-    public static function getDropFunctionStatement(string $functionName,string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string{
+    public static function getDropFunctionStatement(string $functionName,string $databaseType = AcEnumSqlDatabaseType::Unknown): string{
         $result = "DROP FUNCTION IF EXISTS $functionName;";
         return $result;
     }

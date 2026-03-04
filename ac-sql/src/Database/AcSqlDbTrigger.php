@@ -20,17 +20,17 @@ class AcSqlDbTrigger extends AcSqlDbBase {
         $this->acDDTrigger = AcDataDictionary::getTrigger(triggerName: $triggerName, dataDictionaryName: $dataDictionaryName);
     } 
 
-    public static function getDropTriggerStatement(string $triggerName,string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string{
+    public static function getDropTriggerStatement(string $triggerName,string $databaseType = AcEnumSqlDatabaseType::Unknown): string{
         $result = "DROP TRIGGER IF EXISTS $triggerName;";
         return $result;
     }
 
     public function getCreateTriggerStatement(): string{
         $result = "";
-        if ($this->databaseType == AcEnumSqlDatabaseType::MYSQL) {
+        if ($this->databaseType == AcEnumSqlDatabaseType::MySql) {
             $result = "CREATE TRIGGER ".$this->triggerName." ".$this->acDDTrigger->triggerExecution." ".$this->acDDTrigger->rowOperation." ON ".$this->acDDTrigger->tableName." FOR EACH ROW BEGIN ".$this->acDDTrigger->triggerCode." END;";
         }
-        else if($this->databaseType == AcEnumSqlDatabaseType::SQLITE){
+        else if($this->databaseType == AcEnumSqlDatabaseType::Sqlite){
             $result = "CREATE TRIGGER ".$this->triggerName." ".$this->acDDTrigger->triggerExecution." ".$this->acDDTrigger->rowOperation." ON ".$this->acDDTrigger->tableName." FOR EACH ROW BEGIN ".$this->acDDTrigger->triggerCode." END;";
         }
         return $result;

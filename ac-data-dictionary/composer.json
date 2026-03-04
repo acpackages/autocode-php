@@ -4,7 +4,9 @@
     "type": "library",
     "autoload": {
         "psr-4": {
-            "AcDataDictionary\\": "src/"
+            "AcDataDictionary\\": "src/",
+            "AcDataDictionary\\Enums\\": "src/Enums",
+            "AcDataDictionary\\Models\\": "src/Models/"
         }
     },
     "require": {}

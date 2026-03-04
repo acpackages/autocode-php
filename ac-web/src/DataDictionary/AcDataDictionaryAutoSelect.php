@@ -1,7 +1,5 @@
 <?php
 namespace AcWeb\DataDictionary;
-use AcDataDictionary\Enums\AcEnumDDConditionOperator;
-use AcDataDictionary\Enums\AcEnumDDLogicalOperator;
 use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Enums\AcEnumDDSelectMode;
 use AcDataDictionary\Models\AcDDSelectStatement;
@@ -18,6 +16,8 @@ use AcWeb\Models\AcWebResponse;
 use ApiDocs\Enums\AcEnumApiDataType;
 use ApiDocs\Utils\AcApiDocUtils;
 use Autocode\Enums\AcEnumHttpResponseCode;
+use Autocode\Enums\AcEnumDDConditionOperator;
+use Autocode\Enums\AcEnumDDLogicalOperator;
 class AcDataDictionaryAutoSelect
 {
 
@@ -77,7 +77,7 @@ class AcDataDictionaryAutoSelect
             $requestParameter->in = "query";
             $acApiDocRoute->addParameter(parameter: $requestParameter);
         }
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::SELECT, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::Select, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }
@@ -91,15 +91,15 @@ class AcDataDictionaryAutoSelect
             $acDDSelectStatement = new AcDDSelectStatement(tableName: $this->acDDTable->tableName);
             if (AcExtensionMethods::arrayContainsKey(key: "query", array: $acWebRequest->get)) {
                 $queryColumns = $this->acDDTable->getSearchQueryColumnNames();
-                $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::OR);
+                $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::Or);
                 foreach ($queryColumns as $columnName) {
-                    $acDDSelectStatement->addCondition(columnName: $columnName, operator: AcEnumDDConditionOperator::CONTAINS, value: $acWebRequest->get["query"]);
+                    $acDDSelectStatement->addCondition(key: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->get["query"]);
                 }
                 $acDDSelectStatement->endGroup();
             }
             foreach ($this->acDDTable->tableColumns as $acDDTableColumn) {
                 if (AcExtensionMethods::arrayContainsKey(key: $acDDTableColumn->columnName, array: $acWebRequest->get)) {
-                    $acDDSelectStatement->addCondition(columnName: $acDDTableColumn->columnName, operator: AcEnumDDConditionOperator::EQUAL_TO, value: $acWebRequest->get[$acDDTableColumn->columnName]);
+                    $acDDSelectStatement->addCondition(key: $acDDTableColumn->columnName, operator: AcEnumDDConditionOperator::EqualTo, value: $acWebRequest->get[$acDDTableColumn->columnName]);
                 }
             }
             if (AcExtensionMethods::arrayContainsKey(key: "order_by", array: $acWebRequest->get)) {
@@ -143,7 +143,7 @@ class AcDataDictionaryAutoSelect
         $parameter->required = true;
         $parameter->in = "path";
         $acApiDocRoute->addParameter($parameter);
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::SELECT, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::Select, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }
@@ -173,33 +173,33 @@ class AcDataDictionaryAutoSelect
         $queryColumns = $this->acDDTable->getSearchQueryColumnNames();
         $properties = [
             "query" => [
-                "type" => AcEnumApiDataType::STRING
+                "type" => AcEnumApiDataType::String->value
             ],
             "page_number" => [
-                "type" => AcEnumApiDataType::INTEGER
+                "type" => AcEnumApiDataType::Integer->value
             ],
             "get_all_rows" => [
-                "type" => AcEnumApiDataType::BOOLEAN
+                "type" => AcEnumApiDataType::Boolean->value
             ],
             "page_size" => [
-                "type" => AcEnumApiDataType::INTEGER
+                "type" => AcEnumApiDataType::Integer->value
             ],
             "order_by" => [
-                "type" => AcEnumApiDataType::STRING
+                "type" => AcEnumApiDataType::String->value
             ],
             "filters" => [
-                "type" => AcEnumApiDataType::OBJECT
+                "type" => AcEnumApiDataType::Object->value
             ],
             "include_columns" => [
-                "type" => AcEnumApiDataType::ARRAY ,
+                "type" => AcEnumApiDataType::Array->value ,
                 "items" => [
-                    "type" => AcEnumApiDataType::STRING
+                    "type" => AcEnumApiDataType::String->value
                 ]
             ],
             "exclude_columns" => [
-                "type" => AcEnumApiDataType::ARRAY ,
+                "type" => AcEnumApiDataType::Array->value ,
                 "items" => [
-                    "type" => AcEnumApiDataType::STRING
+                    "type" => AcEnumApiDataType::String->value
                 ]
             ]
         ];
@@ -209,14 +209,14 @@ class AcDataDictionaryAutoSelect
         $content = new AcApiDocContent();
         $content->encoding = "application/json";
         $contentSchema = [
-            "type" => AcEnumApiDataType::OBJECT,
+            "type" => AcEnumApiDataType::Object->value,
             "properties" => $properties
         ];
         $content->schema = $contentSchema;
         $requestBody = new AcApiDocRequestBody();
         $requestBody->addContent(content: $content);
         $acApiDocRoute->requestBody = $requestBody;
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::SELECT, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation: AcEnumDDRowOperation::Select, acDDTable: $this->acDDTable, acApiDoc: $this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }
@@ -236,9 +236,9 @@ class AcDataDictionaryAutoSelect
             }
             if (AcExtensionMethods::arrayContainsKey(key: "query", array: $acWebRequest->body)) {
                 $queryColumns = $this->acDDTable->getSearchQueryColumnNames();
-                $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::OR);
+                $acDDSelectStatement->startGroup(operator: AcEnumDDLogicalOperator::Or);
                 foreach ($queryColumns as $columnName) {
-                    $acDDSelectStatement->addCondition(columnName: $columnName, operator: AcEnumDDConditionOperator::CONTAINS, value: $acWebRequest->body["query"]);
+                    $acDDSelectStatement->addCondition(key: $columnName, operator: AcEnumDDConditionOperator::Contains, value: $acWebRequest->body["query"]);
                 }
                 $acDDSelectStatement->endGroup();
             }

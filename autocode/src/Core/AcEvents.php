@@ -50,19 +50,19 @@ class AcEvents {
         return $result;
     }
 
-    public function subscribe(string $eventName, callable $fun): string {
-        if (!array_key_exists($eventName, $this->events)) {
-            $this->events[$eventName] = [];
+    public function subscribe(string $event, callable $fun): string {
+        if (!array_key_exists($event, $this->events)) {
+            $this->events[$event] = [];
         }
         $subscriptionId = Autocode::uniqueId();
-        $this->events[$eventName][$subscriptionId] = $fun;
+        $this->events[$event][$subscriptionId] = $fun;
         return $subscriptionId;
     }
 
     public function unsubscribe(string $subscriptionId): void {
-        foreach ($this->events as $eventName => $eventFunctions) {
+        foreach ($this->events as $event => $eventFunctions) {
             if (array_key_exists($subscriptionId, $eventFunctions)) {
-                $this->events[$eventName] = AcExtensionMethods::arrayRemove($eventFunctions,$eventFunctions[$subscriptionId]);
+                $this->events[$event] = AcExtensionMethods::arrayRemove($eventFunctions,$eventFunctions[$subscriptionId]);
             }
         }
     }

@@ -2,14 +2,29 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDRowOperation {
-    const DELETE = "delete";
-    const FORMAT = "format";
-    const INSERT = "insert";
-    const SAVE = "save";
-    const SELECT = "select";
-    const UPDATE = "update";
-    const UNKNOWN = "unknown";
+enum AcEnumDDRowOperation: string {
+    case Delete = 'DELETE';
+    case Format = 'FORMAT';
+    case Insert = 'INSERT';
+    case Save = 'SAVE';
+    case Select = 'SELECT';
+    case Update = 'UPDATE';
+    case Unknown = 'UNKNOWN';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

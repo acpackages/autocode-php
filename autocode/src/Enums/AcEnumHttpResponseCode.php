@@ -2,70 +2,89 @@
 
 namespace Autocode\Enums;
 
-class AcEnumHttpResponseCode {
-    const CONTINUE = 100;
-    const SWITCHING_PROTOCOLS = 101;
-    const PROCESSING = 102;
-    const OK = 200;
-    const CREATED = 201;
-    const ACCEPTED = 202;
-    const NON_AUTHORITIVE_INFORMATION = 203;
-    const NO_CONTENT = 204;
-    const RESET_CONTENT = 205;
-    const PARTIAL_CONTENT = 206;
-    const MULTI_STATUS = 207;
-    const ALREADY_REPORTED = 208;
-    const I_AM_USED = 226;
-    const MULTIPLE_CHOICES = 300;
-    const MOVED_PERMANENTLY = 301; 
-    const FOUND = 302;
-    const MOVED_TEMPORARILY = 302;
-    const SEE_OTHER = 303;
-    const NOT_NOTIFIED = 304;
-    const USE_PROXY = 305;
-    const TEMPORARY_REDIRECT = 307;
-    const PERMANENT_REDIRECT = 308;
-    const BAD_REQUEST = 400;
-    const UNAUTHORIZED = 401;
-    const PAYMENT_REQUIRED = 402;
-    const FORBIDDEN = 403;
-    const NOT_FOUND = 404;
-    const METHOD_NOT_ALLOWD = 405;
-    const NOT_ACCEPTABLE = 406;
-    const PROXY_AUTHENTICATION_REQUIRED = 407;
-    const REQUEST_TIMEOUT = 408;
-    const CONFLICT = 409;
-    const GONE = 410;
-    const LENGTH_REQUIRED = 411;
-    const PRECONDITION_FAILED = 412;
-    const REQUEST_ENTITY_TOO_LARGE = 413;
-    const REQUEST_URI_TOO_LONG = 414;
-    const UNSUPPORTED_MEDIA_TYPE = 415;
-    const REQUEST_RANGE_NOT_SATISFIABLE = 416;
-    const EXPECTATION_FAILED = 417;
-    const MISDIRECT_REQUEST = 421;
-    const UNPROCESSABLE_ENTITY = 422;
-    const LOCKED = 423;
-    const FAILED_DEPENDENCY = 424;
-    const UPGRADE_REQUIRED = 426;
-    const PRECONDITION_REQUIRED = 428;
-    const TOO_MANY_REQUESTS = 429;
-    const REQUEST_HEADER_FIELDS_TOO_LARGE = 431;
-    const CONNECTION_CLOSED_WITHOUT_RESPONSE = 444;
-    const UNAVAILABLE_FOR_LEGAL_REASONS = 451;
-    const CLIENT_CLOSED_REQUEST = 499;
-    const INTERNAL_SERVER_ERROR = 500;
-    const NOT_IMPLEMENTED = 501;
-    const BAD_GATEWAY = 502;
-    const SERVICE_UNAVAILABLE = 503;
-    const GATEWAY_TIMEOUT = 504;
-    const HTTP_VERSION_NOT_SUPPORTED = 505;
-    const VARIANT_ALSO_NEGOTIATES = 506;
-    const INSUFFICIENT_STORAGE = 507;
-    const LOOP_DETECTED = 508;
-    const NOT_EXTENDED = 510;
-    const NETWORK_AUTHENTICATION_REQUIRED = 511;
-    const NETWORK_CONNECTION_TIMEOUT_ERROR = 599;
+enum AcEnumHttpResponseCode: int {
+    case Continue = 100;
+    case SwitchingProtocols = 101;
+    case Processing = 102;
+
+    case Ok = 200;
+    case Created = 201;
+    case Accepted = 202;
+    case NonAuthoritativeInformation = 203;
+    case NoContent = 204;
+    case ResetContent = 205;
+    case PartialContent = 206;
+    case MultiStatus = 207;
+    case AlreadyReported = 208;
+    case IAmUsed = 226;
+
+    case MultipleChoices = 300;
+    case MovedPermanently = 301;
+    case MovedTemporarily = 302;
+    case SeeOther = 303;
+    case NotModified = 304;
+    case UseProxy = 305;
+    case TemporaryRedirect = 307;
+    case PermanentRedirect = 308;
+
+    case BadRequest = 400;
+    case Unauthorized = 401;
+    case PaymentRequired = 402;
+    case Forbidden = 403;
+    case NotFound = 404;
+    case MethodNotAllowed = 405;
+    case NotAcceptable = 406;
+    case ProxyAuthenticationRequired = 407;
+    case RequestTimeout = 408;
+    case Conflict = 409;
+    case Gone = 410;
+    case LengthRequired = 411;
+    case PreconditionFailed = 412;
+    case RequestEntityTooLarge = 413;
+    case RequestUriTooLong = 414;
+    case UnsupportedMediaType = 415;
+    case RequestRangeNotSatisfiable = 416;
+    case ExpectationFailed = 417;
+    case MisdirectedRequest = 421;
+    case UnprocessableEntity = 422;
+    case Locked = 423;
+    case FailedDependency = 424;
+    case UpgradeRequired = 426;
+    case PreconditionRequired = 428;
+    case TooManyRequests = 429;
+    case RequestHeaderFieldsTooLarge = 431;
+    case ConnectionClosedWithoutResponse = 444;
+    case UnavailableForLegalReasons = 451;
+    case ClientClosedRequest = 499;
+
+    case InternalServerError = 500;
+    case NotImplemented = 501;
+    case BadGateway = 502;
+    case ServiceUnavailable = 503;
+    case GatewayTimeout = 504;
+    case HttpVersionNotSupported = 505;
+    case VariantAlsoNegotiates = 506;
+    case InsufficientStorage = 507;
+    case LoopDetected = 508;
+    case NotExtended = 510;
+    case NetworkAuthenticationRequired = 511;
+    case NetworkConnectionTimeoutError = 599;
+
+    public static function fromValue(int $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(int $other): bool
+    {
+        return $this->value === $other;
+    }
+    
+    public function toJson(): int
+    {
+        return $this->value;
+    }
 }
+
 
 ?>

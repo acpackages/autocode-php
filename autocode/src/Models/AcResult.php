@@ -16,9 +16,9 @@ class AcResult {
     const KEY_EXCEPTION = "exception";
     const KEY_LOG = "log";
     const KEY_MESSAGE = "message";
-    const KEY_OTHER_DETAILS = "other_details";
-    const KEY_PREVIOUS_RESULT = "previous_result";
-    const KEY_STACK_TRACE = "stack_trace";
+    const KEY_OTHER_DETAILS = "otherDetails";
+    const KEY_PREVIOUS_RESULT = "previousResult";
+    const KEY_STACK_TRACE = "stackTrace";
     const KEY_STATUS = "status";
     const KEY_VALUE = "value";
 

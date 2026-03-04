@@ -1,5 +1,5 @@
 <?php
-namespace Autocode\Annotaions;
+namespace Autocode\Annotations;
 use Attribute;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class AcBindJsonProperty {

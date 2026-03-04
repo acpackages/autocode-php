@@ -2,13 +2,28 @@
 
 namespace ApiDocs\Enums;
 
-class AcEnumApiDataType {
-    const ARRAY = "array";
-    const BOOLEAN = "boolean";
-    const INTEGER = "integer";
-    const OBJECT = "object";
-    const STRING = "string";
-    const NUMBER = "number";
+enum AcEnumApiDataType: string {
+    case Array = 'array';
+    case Boolean = 'boolean';
+    case Integer = 'integer';
+    case Object = 'object';
+    case String = 'string';
+    case Number = 'number';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

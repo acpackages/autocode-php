@@ -12,31 +12,31 @@ class AcWebResponse {
     const KEY_COOKIES = 'cookies';
     const KEY_CONTENT = 'content';
     const KEY_HEADERS = 'headers';
-    const KEY_RESPONSE_CODE = 'response_code';
-    const KEY_RESPONSE_TYPE = 'response_type';
+    const KEY_RESPONSE_CODE = 'responseCode';
+    const KEY_RESPONSE_TYPE = 'responseType';
     const KEY_SESSION = 'session';
     public array $cookies=[];  
     public mixed $content;
     public array $headers = [];
 
     #[AcBindJsonProperty(key: AcWebResponse::KEY_RESPONSE_CODE)]
-    public int $responseCode = 0;
+    public AcEnumHttpResponseCode $responseCode = AcEnumHttpResponseCode::NotFound;
 
     #[AcBindJsonProperty(key: AcWebResponse::KEY_RESPONSE_TYPE)]
-    public string $responseType = AcEnumWebResponseType::TEXT;
+    public AcEnumWebResponseType $responseType = AcEnumWebResponseType::Text;
     public array $session=[];
 
-    public static function internalError(mixed $data, ?int $responseCode = AcEnumHttpResponseCode::INTERNAL_SERVER_ERROR): AcWebResponse {
+    public static function internalError(mixed $data, ?AcEnumHttpResponseCode $responseCode = AcEnumHttpResponseCode::INTERNAL_SERVER_ERROR): AcWebResponse {
         $response = new AcWebResponse();
         $response->responseCode = $responseCode;
         return $response;
     }
     
 
-    public static function json(mixed $data, ?int $responseCode = AcEnumHttpResponseCode::OK): AcWebResponse {
+    public static function json(mixed $data, ?AcEnumHttpResponseCode $responseCode = AcEnumHttpResponseCode::Ok): AcWebResponse {
         $response = new AcWebResponse();
         $response->responseCode = $responseCode;
-        $response->responseType = AcEnumWebResponseType::JSON;
+        $response->responseType = AcEnumWebResponseType::Json;
         $response->data = $data;
         $response->headers['Content-Type'] = "application/json";
         header('Content-Type: application/json');
@@ -46,20 +46,20 @@ class AcWebResponse {
 
     public static function notFound(): AcWebResponse {
         $response = new AcWebResponse();
-        $response->responseCode = AcEnumHttpResponseCode::NOT_FOUND;
-        $response->responseType = AcEnumWebResponseType::NOT_FOUND;
+        $response->responseCode = AcEnumHttpResponseCode::NotFound;
+        $response->responseType = AcEnumWebResponseType::NotFound;
         return $response;
     }
     
-    public static function raw(mixed $content, ?int $responseCode = AcEnumHttpResponseCode::OK,?array $headers = []): AcWebResponse {
+    public static function raw(mixed $content, ?AcEnumHttpResponseCode $responseCode = AcEnumHttpResponseCode::OK,?array $headers = []): AcWebResponse {
         $response = new AcWebResponse();
         $response->responseCode = $responseCode;
-        $response->responseType = AcEnumWebResponseType::RAW;
+        $response->responseType = AcEnumWebResponseType::Raw;
         $response->content = $content;
         return $response;
     }
 
-    public static function redirect(string $url, ?int $responseCode = AcEnumHttpResponseCode::TEMPORARY_REDIRECT): AcWebResponse {
+    public static function redirect(string $url, ?AcEnumHttpResponseCode $responseCode = AcEnumHttpResponseCode::TEMPORARY_REDIRECT): AcWebResponse {
         header("Location: $url");
         return new AcWebResponse();
     }

@@ -1,28 +1,44 @@
 <?php
 
 namespace AcDataDictionary\Enums;
+enum AcEnumDDColumnProperty: string
+{
+    case AutoIncrement = "AUTO_INCREMENT";
+    case AutoNumberLength = "AUTO_NUMBER_LENGTH";
+    case AutoNumberPrefix = "AUTO_NUMBER_PREFIX";
+    case CheckInAutoNumber = "CHECK_IN_AUTO_NUMBER";
+    case CheckInModify = "CHECK_IN_MODIFY";
+    case CheckInSave = "CHECK_IN_SAVE";
+    case ColumnTitle = "COLUMN_TITLE";
+    case DefaultValue = "DEFAULT_VALUE";
+    case ForeignKey = "FOREIGN_KEY";
+    case Format = "FORMAT";
+    case IsSelectDistinct = "IS_SELECT_DISTINCT";
+    case NotNull = "NOT_NULL";
+    case Remarks = "REMARKS";
+    case Required = "REQUIRED";
+    case PrimaryKey = "PRIMARY_KEY";
+    case ValueOptions = "VALUE_OPTIONS";
+    case SetNullBeforeDelete = "SET_NULL_BEFORE_DELETE";
+    case Size = "SIZE";
+    case Tags = "TAGS";
+    case UniqueKey = "UNIQUE_KEY";
+    case UseForRowLikeFilter = "USE_FOR_ROW_LIKE_FILTER";
 
-class AcEnumDDColumnProperty {
-    const AUTO_INCREMENT = "auto_increment";
-    const AUTO_NUMBER_LENGTH = "auto_number_length";
-    const AUTO_NUMBER_PREFIX = "auto_number_prefix";
-    const CHECK_IN_AUTO_NUMBER = "check_in_auto_number";
-    const CHECK_IN_MODIFY = "check_in_modify";
-    const CHECK_IN_SAVE = "check_in_save";
-    const DEFAULT_VALUE = "default_value";
-    const COLUMN_TITLE = "column_title";
-    const FOREIGN_KEY = "foreign_key";
-    const FORMAT = "format";
-    const IS_SELECT_DISTINCT = "is_select_distinct";
-    const IN_SEARCH_QUERY = "in_search_query";
-    const NOT_NULL = "not_null";
-    const REMARKS = "remarks";
-    const REQUIRED = "required";
-    const PRIMARY_KEY = "primary_key";
-    const SELECT_OPTIONS = "select_options";
-    const SET_NULL_BEFORE_DELETE = "set_null_before_delete";
-    const SIZE = "size";
-    const UNIQUE_KEY = "unique_key";
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

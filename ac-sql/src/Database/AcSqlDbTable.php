@@ -36,7 +36,7 @@ class AcSqlDbTable extends AcSqlDbBase
         $this->acDDTable = AcDataDictionary::getTable(tableName: $tableName, dataDictionaryName: $dataDictionaryName);
     }
 
-    public static function getDropTableStatement(string $tableName, ?string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string {
+    public static function getDropTableStatement(string $tableName, ?string $databaseType = AcEnumSqlDatabaseType::Unknown): string {
         $result = "DROP TABLE IF EXISTS $tableName;";
         return $result;
     }
@@ -145,7 +145,7 @@ class AcSqlDbTable extends AcSqlDbBase
                 }
                 foreach ($selectColumnsList as $name) {
                     $columnGetRows = "";
-                    if ($this->databaseType === AcEnumSqlDatabaseType::MYSQL) {
+                    if ($this->databaseType === AcEnumSqlDatabaseType::MySql) {
                         $columnGetRows = "SELECT CONCAT('{\"$name\":',IF(MAX(CAST(SUBSTRING($name, " . ($autoNumberColumns[$name]["prefix_length"] + 1) . ") AS UNSIGNED)) IS NULL,0,MAX(CAST(SUBSTRING($name, " . ($autoNumberColumns[$name]["prefix_length"] + 1) . ") AS UNSIGNED))),'}') AS max_json FROM {$this->tableName} WHERE $name LIKE '{$autoNumberColumns[$name]["prefix"]}%' $checkCondition";
                     }
                     if (!empty($columnGetRows)) {
@@ -242,7 +242,7 @@ class AcSqlDbTable extends AcSqlDbBase
     public function deleteRows(?string $condition = "", ?string $primaryKeyValue = "", ?array $parameters = [], ?bool $executeAfterEvent = true, ?bool $executeBeforeEvent = true): AcSqlDaoResult
     {
         $this->logger->log("Deleting row with condition : $condition & primaryKeyValue $primaryKeyValue");
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::DELETE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Delete);
         try {
             $continueOperation = true;
             $primaryKeyColumnName = $this->acDDTable->getPrimaryKeyColumnName();
@@ -262,7 +262,7 @@ class AcSqlDbTable extends AcSqlDbBase
                     $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                     $rowEvent->condition = $condition;
                     $rowEvent->parameters = $parameters;
-                    $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_DELETE;
+                    $rowEvent->eventType = AcEnumDDRowEvent::BeforeDelete;
                     $eventResult = $rowEvent->execute();
                     if ($eventResult->isSuccess()) {
                         $condition = $rowEvent->condition;
@@ -312,7 +312,7 @@ class AcSqlDbTable extends AcSqlDbBase
             }
             if ($continueOperation && $executeAfterEvent) {
                 $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                $rowEvent->eventType = AcEnumDDRowEvent::AFTER_DELETE;
+                $rowEvent->eventType = AcEnumDDRowEvent::AfterDelete;
                 $rowEvent->condition = $condition;
                 $rowEvent->parameters = $parameters;
                 $rowEvent->result = $result;
@@ -335,7 +335,7 @@ class AcSqlDbTable extends AcSqlDbBase
         $continueOperation = true;
         $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
         $rowEvent->row = $row;
-        $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_FORMAT;
+        $rowEvent->eventType = AcEnumDDRowEvent::BeforeFormat;
         $eventResult = $rowEvent->execute();
         if ($eventResult->isSuccess()) {
             $row = $rowEvent->row;
@@ -355,30 +355,30 @@ class AcSqlDbTable extends AcSqlDbBase
                         $setColumnValue = true;
                     }
                     if ($setColumnValue) {
-                        if (in_array($type, [AcEnumDDColumnType::DATE, AcEnumDDColumnType::DATETIME, AcEnumDDColumnType::STRING])) {
+                        if (in_array($type, [AcEnumDDColumnType::Date, AcEnumDDColumnType::Datetime, AcEnumDDColumnType::String])) {
                             $value = trim(strval($value));
-                            if ($type === AcEnumDDColumnType::STRING) {
-                                if (in_array(AcEnumDDColumnFormat::LOWERCASE, $formats)) {
+                            if ($type === AcEnumDDColumnType::String) {
+                                if (in_array(AcEnumDDColumnFormat::Lowercase, $formats)) {
                                     $value = strtolower($value);
                                 }
-                                if (in_array(AcEnumDDColumnFormat::UPPERCASE, $formats)) {
+                                if (in_array(AcEnumDDColumnFormat::Uppercase, $formats)) {
                                     $value = strtoupper($value);
                                 }
-                                if (in_array(AcEnumDDColumnFormat::ENCRYPT, $formats)) {
+                                if (in_array(AcEnumDDColumnFormat::Encrypt, $formats)) {
                                     $value = AcEncryption::encrypt(plainText: $value);
                                 }
-                            } elseif (in_array($type, [AcEnumDDColumnType::DATE, AcEnumDDColumnType::DATETIME]) && !empty($value)) {
+                            } elseif (in_array($type, [AcEnumDDColumnType::Date, AcEnumDDColumnType::Datetime]) && !empty($value)) {
                                 try {
                                     $dateTimeValue = new DateTime($value);
-                                    $format = ($type === AcEnumDDColumnType::DATETIME) ? 'Y-m-d H:i:s' : 'Y-m-d';
+                                    $format = ($type === AcEnumDDColumnType::Datetime) ? 'Y-m-d H:i:s' : 'Y-m-d';
                                     $value = $dateTimeValue->format($format);
                                 } catch (Exception $ex) {
                                     $this->logger->log("Error while setting dateTimeValue for $column->columnName in table $this->tableName with value: $value");
                                 }
                             }
-                        } elseif (in_array($type, [AcEnumDDColumnType::JSON, AcEnumDDColumnType::MEDIA_JSON])) {
+                        } elseif (in_array($type, [AcEnumDDColumnType::Json])) {
                             $value = is_string($value) ? $value : json_encode($value);
-                        } elseif ($type === AcEnumDDColumnType::PASSWORD) {
+                        } elseif ($type === AcEnumDDColumnType::Password) {
                             $value = AcEncryption::encrypt(plainText: $value);
                         }
                         $row[$column->columnName] = $value;
@@ -389,7 +389,7 @@ class AcSqlDbTable extends AcSqlDbBase
         if ($continueOperation) {
             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
             $rowEvent->row = $row;
-            $rowEvent->eventType = AcEnumDDRowEvent::AFTER_FORMAT;
+            $rowEvent->eventType = AcEnumDDRowEvent::AfterFormat;
             $eventResult = $rowEvent->execute();
             if ($eventResult->isSuccess()) {
                 $row = $rowEvent->row;
@@ -423,17 +423,17 @@ class AcSqlDbTable extends AcSqlDbBase
         $result = [];
         foreach($this->acDDTable->tableColumns as $acDDTableColumn){
             $columnFormats = [];
-            if($acDDTableColumn->columnType == AcEnumDDColumnType::JSON || $acDDTableColumn->columnType == AcEnumDDColumnType::MEDIA_JSON){
-                $columnFormats[] = AcEnumDDColumnFormat::JSON;
+            if($acDDTableColumn->columnType == AcEnumDDColumnType::Json){
+                $columnFormats[] = AcEnumDDColumnFormat::Json;
             }
-            else if($acDDTableColumn->columnType == AcEnumDDColumnType::DATE){
-                $columnFormats[] = AcEnumDDColumnFormat::DATE;
+            else if($acDDTableColumn->columnType == AcEnumDDColumnType::Date){
+                $columnFormats[] = AcEnumDDColumnFormat::Date;
             }
-            else if($acDDTableColumn->columnType == AcEnumDDColumnType::PASSWORD && !$getPasswordColumns){
-                $columnFormats[] = AcEnumDDColumnFormat::HIDE_COLUMN;
+            else if($acDDTableColumn->columnType == AcEnumDDColumnType::Password && !$getPasswordColumns){
+                $columnFormats[] = AcEnumDDColumnFormat::HideColumn;
             }
-            else if($acDDTableColumn->columnType == AcEnumDDColumnType::ENCRYPTED){
-                $columnFormats[] = AcEnumDDColumnFormat::ENCRYPT;
+            else if($acDDTableColumn->columnType == AcEnumDDColumnType::Encrypted){
+                $columnFormats[] = AcEnumDDColumnFormat::Encrypt;
             }
             if(!empty($columnFormats)){
                 $result[$acDDTableColumn->columnName] = $columnFormats;
@@ -459,9 +459,9 @@ class AcSqlDbTable extends AcSqlDbBase
         return $result;
     }
 
-    public function getDistinctColumnValues(string $columnName = "", ?string $condition = "", ?string $orderBy = "", ?string $mode = AcEnumDDSelectMode::LIST , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult
+    public function getDistinctColumnValues(string $columnName = "", ?string $condition = "", ?string $orderBy = "", ?string $mode = AcEnumDDSelectMode::List , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             if (empty($orderBy)) {
                 $orderBy = $columnName;
@@ -491,15 +491,15 @@ class AcSqlDbTable extends AcSqlDbBase
         $size = $acDDTableColumn->getSize();
         $isAutoIncrementSet = false;
         $isPrimaryKeySet = false;
-        if ($this->databaseType == AcEnumSqlDatabaseType::MYSQL) {
+        if ($this->databaseType == AcEnumSqlDatabaseType::MySql) {
             $columnType = "TEXT";
             switch ($columnType) {
-                case AcEnumDDColumnType::AUTO_INCREMENT:
+                case AcEnumDDColumnType::AutoIncrement:
                     $columnType = 'INT AUTO_INCREMENT PRIMARY KEY';
                     $isAutoIncrementSet = true;
                     $isPrimaryKeySet = true;
                     break;
-                case AcEnumDDColumnType::BLOB:
+                case AcEnumDDColumnType::Blob:
                     $columnType = "LONGBLOB";
                     if ($size > 0) {
                         if ($size <= 255) {
@@ -512,19 +512,19 @@ class AcSqlDbTable extends AcSqlDbBase
                         }
                     }
                     break;
-                case AcEnumDDColumnType::DATE:
+                case AcEnumDDColumnType::Date:
                     $columnType = 'DATE';
                     break;
-                case AcEnumDDColumnType::DATETIME:
+                case AcEnumDDColumnType::Datetime:
                     $columnType = 'DATETIME';
                     break;
-                case AcEnumDDColumnType::DOUBLE:
+                case AcEnumDDColumnType::Double:
                     $columnType = 'DOUBLE';
                     break;
-                case AcEnumDDColumnType::UUID:
+                case AcEnumDDColumnType::Uuid:
                     $columnType = 'CHAR(36)';
                     break;
-                case AcEnumDDColumnType::INTEGER:
+                case AcEnumDDColumnType::Integer:
                     $columnType = 'INT';
                     if ($size > 0) {
                         if ($size <= 255) {
@@ -538,16 +538,16 @@ class AcSqlDbTable extends AcSqlDbBase
                         }
                     }
                     break;
-                case AcEnumDDColumnType::JSON:
+                case AcEnumDDColumnType::Json:
                     $columnType = 'LONGTEXT';
                     break;
-                case AcEnumDDColumnType::STRING:
+                case AcEnumDDColumnType::String:
                     if ($size == 0) {
                         $size = 255;
                     }
                     $columnType = "VARCHAR($size)";
                     break;
-                case AcEnumDDColumnType::TEXT:
+                case AcEnumDDColumnType::Text:
                     $columnType = 'LONGTEXT';
                     if ($size > 0) {
                         if ($size <= 255) {
@@ -560,10 +560,10 @@ class AcSqlDbTable extends AcSqlDbBase
                         }
                     }
                     break;
-                case AcEnumDDColumnType::TIME:
+                case AcEnumDDColumnType::Time:
                     $columnType = 'TIME';
                     break;
-                case AcEnumDDColumnType::TIMESTAMP:
+                case AcEnumDDColumnType::Timestamp:
                     $columnType = 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
                     break;
             }
@@ -583,21 +583,21 @@ class AcSqlDbTable extends AcSqlDbBase
             if ($defaultValue != null) {
                 // $result.=" DEFAULT $defaultValue";
             }
-        } else if ($this->databaseType == AcEnumSqlDatabaseType::SQLITE) {
+        } else if ($this->databaseType == AcEnumSqlDatabaseType::Sqlite) {
             $columnType = "TEXT";
             switch ($columnType) {
-                case AcEnumDDColumnType::AUTO_INCREMENT:
+                case AcEnumDDColumnType::AutoIncrement:
                     $columnType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
                     $isAutoIncrementSet = true;
                     $isPrimaryKeySet = true;
                     break;
-                case AcEnumDDColumnType::DOUBLE:
+                case AcEnumDDColumnType::Double:
                     $columnType = 'REAL';
                     break;
-                case AcEnumDDColumnType::BLOB:
+                case AcEnumDDColumnType::Blob:
                     $columnType = 'BLOB';
                     break;
-                case AcEnumDDColumnType::INTEGER:
+                case AcEnumDDColumnType::Integer:
                     $columnType = 'INTEGER';
                     break;
             }
@@ -621,8 +621,8 @@ class AcSqlDbTable extends AcSqlDbBase
         return $result;
     }
 
-    public function getRows(?string $selectStatement = "",?string $condition = "", ?string $orderBy = "", ?string $mode = AcEnumDDSelectMode::LIST , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+    public function getRows(?string $selectStatement = "",?string $condition = "", ?string $orderBy = "", ?string $mode = AcEnumDDSelectMode::List , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult {
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             if($selectStatement == ""){
                 $selectStatement = $this->getSelectStatement();
@@ -636,13 +636,13 @@ class AcSqlDbTable extends AcSqlDbBase
     }
 
     public function getRowsFromAcDDStatement(AcDDSelectStatement $acDDSelectStatement): AcSqlDaoResult {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::SELECT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             $sqlStatement = $acDDSelectStatement->getSqlStatement();
             $sqlParameters = $acDDSelectStatement->parameters;
             $result = $this->dao->getRows(statement: $sqlStatement, parameters: $sqlParameters,columnFormats:$this->getColumnFormats());
             $countSqlStatement = $acDDSelectStatement->getSqlStatement(skipLimit:true);
-            $countResult = $this->dao->getRows(statement: $countSqlStatement, parameters: $sqlParameters,mode:AcEnumDDSelectMode::COUNT);
+            $countResult = $this->dao->getRows(statement: $countSqlStatement, parameters: $sqlParameters,mode:AcEnumDDSelectMode::Count);
             if($countResult->isSuccess()){
                 $result->totalRows = $countResult->totalRows;
             }
@@ -654,7 +654,7 @@ class AcSqlDbTable extends AcSqlDbBase
 
     public function insertRow(array $row, ?AcResult $validateResult = null, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::INSERT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Insert);
         try {
             $this->logger->log("Inserting row with data : ", $row);
             $continueOperation = true;
@@ -664,7 +664,7 @@ class AcSqlDbTable extends AcSqlDbBase
             $this->logger->log("Validation result : ", $validateResult);
             if ($validateResult->isSuccess()) {
                 foreach ($this->acDDTable->tableColumns as $column) {
-                    if (($column->columnType == AcEnumDDColumnType::UUID || ($column->columnType == AcEnumDDColumnType::STRING && $column->isPrimaryKey())) && !isset($row[$column->columnName])) {
+                    if (($column->columnType == AcEnumDDColumnType::Uuid || ($column->columnType == AcEnumDDColumnType::String && $column->isPrimaryKey())) && !isset($row[$column->columnName])) {
                         $row[$column->columnName] = Autocode::guid();
                     }
                 }
@@ -679,7 +679,7 @@ class AcSqlDbTable extends AcSqlDbBase
                             $this->logger->log("Executing before insert event");
                             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                             $rowEvent->row = $row;
-                            $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_INSERT;
+                            $rowEvent->eventType = AcEnumDDRowEvent::BeforeInsert;
                             $eventResult = $rowEvent->execute();
                             $this->logger->log("Before insert result", $eventResult);
                             if ($eventResult->isSuccess()) {
@@ -718,7 +718,7 @@ class AcSqlDbTable extends AcSqlDbBase
                             }
                             if ($continueOperation && $executeAfterEvent) {
                                 $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                                $rowEvent->eventType = AcEnumDDRowEvent::AFTER_INSERT;
+                                $rowEvent->eventType = AcEnumDDRowEvent::AfterInsert;
                                 $rowEvent->result = $result;
                                 $eventResult = $rowEvent->execute();
                                 if ($eventResult->isSuccess()) {
@@ -745,7 +745,7 @@ class AcSqlDbTable extends AcSqlDbBase
 
     public function insertRows(array $rows, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::INSERT);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Insert);
         try {
             $this->logger->log("Inserting rows : ", $rows);
             $continueOperation = true;
@@ -757,7 +757,7 @@ class AcSqlDbTable extends AcSqlDbBase
                     $validateResult = $this->validateValues(row: $row, isInsert: true);
                     if ($validateResult->isSuccess()) {
                         foreach ($this->acDDTable->tableColumns as $column) {
-                            if (($column->columnType == AcEnumDDColumnType::UUID || ($column->columnType == AcEnumDDColumnType::STRING && $column->isPrimaryKey())) && !isset($row[$column->columnName])) {
+                            if (($column->columnType == AcEnumDDColumnType::Uuid || ($column->columnType == AcEnumDDColumnType::String && $column->isPrimaryKey())) && !isset($row[$column->columnName])) {
                                 $row[$column->columnName] = Autocode::guid();
                             }
                         }
@@ -770,7 +770,7 @@ class AcSqlDbTable extends AcSqlDbBase
                                     $this->logger->log("Executing before insert event");
                                     $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                                     $rowEvent->row = $row;
-                                    $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_INSERT;
+                                    $rowEvent->eventType = AcEnumDDRowEvent::BeforeInsert;
                                     $eventResult = $rowEvent->execute();
                                     $this->logger->log("Before insert result", $eventResult);
                                     if ($eventResult->isSuccess()) {
@@ -814,7 +814,7 @@ class AcSqlDbTable extends AcSqlDbBase
                     if ($continueOperation && $executeAfterEvent) {
                         foreach ($result->rows as $row) {
                             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                            $rowEvent->eventType = AcEnumDDRowEvent::AFTER_INSERT;
+                            $rowEvent->eventType = AcEnumDDRowEvent::AfterInsert;
                             $rowEvent->result = $result;
                             $rowEvent->row = $row;
                             $eventResult = $rowEvent->execute();
@@ -840,10 +840,10 @@ class AcSqlDbTable extends AcSqlDbBase
 
     public function saveRow(array $row, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UNKNOWN);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Unknown);
         try {
             $continueOperation = true;
-            $operation = AcEnumDDRowOperation::UNKNOWN;
+            $operation = AcEnumDDRowOperation::Unknown;
             $primaryKeyColumn = $this->acDDTable->getPrimaryKeyColumnName();
             $primaryKeyValue = null;
             if (isset($row[$primaryKeyColumn])) {
@@ -887,22 +887,22 @@ class AcSqlDbTable extends AcSqlDbBase
                         if (isset($existingRecord[$primaryKeyColumn])) {
                             $primaryKeyValue = $existingRecord[$primaryKeyColumn];
                             $row[$primaryKeyColumn] = $primaryKeyValue;
-                            $operation = AcEnumDDRowOperation::UPDATE;
+                            $operation = AcEnumDDRowOperation::Update;
                         } else {
                             $continueOperation = false;
                             $result->message = "Row does not have primary key value";
                         }
                     } else {
-                        $operation = AcEnumDDRowOperation::INSERT;
+                        $operation = AcEnumDDRowOperation::Insert;
                     }
                 } else {
                     $continueOperation = false;
                     $result->setFromResult($getResult);
                 }
             } else {
-                $operation = AcEnumDDRowOperation::INSERT;
+                $operation = AcEnumDDRowOperation::Insert;
             }
-            if ($operation != AcEnumDDRowOperation::INSERT && $operation != AcEnumDDRowOperation::UPDATE) {
+            if ($operation != AcEnumDDRowOperation::Insert && $operation != AcEnumDDRowOperation::Update) {
                 $result->message = "Invalid Operation";
                 $continueOperation = false;
             }
@@ -911,7 +911,7 @@ class AcSqlDbTable extends AcSqlDbBase
                 if ($executeBeforeEvent) {
                     $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                     $rowEvent->row = $row;
-                    $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_SAVE;
+                    $rowEvent->eventType = AcEnumDDRowEvent::BeforeSave;
                     $eventResult = $rowEvent->execute();
                     if ($eventResult->isSuccess()) {
                         $row = $rowEvent->row;
@@ -920,16 +920,16 @@ class AcSqlDbTable extends AcSqlDbBase
                         $result->setFromResult($eventResult, message: "Aborted from before update row events", logger: $this->logger);
                     }
                 }
-                if ($operation == AcEnumDDRowOperation::INSERT) {
+                if ($operation == AcEnumDDRowOperation::Insert) {
                     $result = $this->insertRow(row: $row);
-                } else if ($operation == AcEnumDDRowOperation::UPDATE) {
+                } else if ($operation == AcEnumDDRowOperation::Update) {
                     $result = $this->updateRow(row: $row, );
                 } else {
                     $continueOperation = false;
                 }
                 if ($continueOperation && $executeAfterEvent) {
                     $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                    $rowEvent->eventType = AcEnumDDRowEvent::AFTER_SAVE;
+                    $rowEvent->eventType = AcEnumDDRowEvent::AfterSave;
                     $rowEvent->result = $result;
                     $eventResult = $rowEvent->execute();
                     if ($eventResult->isSuccess()) {
@@ -947,7 +947,7 @@ class AcSqlDbTable extends AcSqlDbBase
 
     public function saveRows(array $rows, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UNKNOWN);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Unknown);
         try {
             $continueOperation = true;
             $primaryKeyColumn = $this->acDDTable->getPrimaryKeyColumnName();
@@ -1020,7 +1020,7 @@ class AcSqlDbTable extends AcSqlDbBase
                         if ($continueOperation) {
                             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                             $rowEvent->row = $row;
-                            $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_SAVE;
+                            $rowEvent->eventType = AcEnumDDRowEvent::BeforeSave;
                             $eventResult = $rowEvent->execute();
                             if ($eventResult->isSuccess()) {
                                 $row = $rowEvent->row;
@@ -1034,7 +1034,7 @@ class AcSqlDbTable extends AcSqlDbBase
                         if ($continueOperation) {
                             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                             $rowEvent->row = $row;
-                            $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_SAVE;
+                            $rowEvent->eventType = AcEnumDDRowEvent::BeforeSave;
                             $eventResult = $rowEvent->execute();
                             if ($eventResult->isSuccess()) {
                                 $row = $rowEvent->row;
@@ -1111,7 +1111,7 @@ class AcSqlDbTable extends AcSqlDbBase
     public function updateRow(array $row, ?string $condition = "", ?array $parameters = [], ?AcResult $validateResult = null, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
         $this->logger->log("Updating row with data : ", $row);
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UPDATE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Update);
         try {
             $continueOperation = true;
             if ($validateResult == null) {
@@ -1142,7 +1142,7 @@ class AcSqlDbTable extends AcSqlDbBase
                             $this->logger->log("Executing before update event");
                             $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
                             $rowEvent->row = $row;
-                            $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_UPDATE;
+                            $rowEvent->eventType = AcEnumDDRowEvent::BeforeUpdate;
                             $eventResult = $rowEvent->execute();
                             if ($eventResult->isSuccess()) {
                                 $this->logger->log("Before event result", $eventResult);
@@ -1171,7 +1171,7 @@ class AcSqlDbTable extends AcSqlDbBase
                             }
                             if ($continueOperation && $executeAfterEvent) {
                                 $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                                $rowEvent->eventType = AcEnumDDRowEvent::AFTER_UPDATE;
+                                $rowEvent->eventType = AcEnumDDRowEvent::AfterUpdate;
                                 $rowEvent->result = $result;
                                 $eventResult = $rowEvent->execute();
                                 if ($eventResult->isSuccess()) {
@@ -1202,7 +1202,7 @@ class AcSqlDbTable extends AcSqlDbBase
 
     public function updateRows(array $rows, bool $executeAfterEvent = true, bool $executeBeforeEvent = true): AcSqlDaoResult
     {
-        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::UPDATE);
+        $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Update);
         try {
             $continueOperation = true;
             $rowsWithConditions = [];
@@ -1250,7 +1250,7 @@ class AcSqlDbTable extends AcSqlDbBase
                                 $rowEvent->row = $rowDetails["row"];
                                 $rowEvent->condition = $rowDetails["condition"];
                                 $rowEvent->parameters = $rowDetails["parameters"];
-                                $rowEvent->eventType = AcEnumDDRowEvent::BEFORE_UPDATE;
+                                $rowEvent->eventType = AcEnumDDRowEvent::BeforeUpdate;
                                 $eventResult = $rowEvent->execute();
                                 if ($eventResult->isSuccess()) {
                                     $this->logger->log("Before event result", $eventResult);
@@ -1279,7 +1279,7 @@ class AcSqlDbTable extends AcSqlDbBase
                             }
                             if ($continueOperation && $executeAfterEvent) {
                                 $rowEvent = new AcSqlDbRowEvent(tableName: $this->tableName, dataDictionaryName: $this->dataDictionaryName);
-                                $rowEvent->eventType = AcEnumDDRowEvent::AFTER_UPDATE;
+                                $rowEvent->eventType = AcEnumDDRowEvent::AfterUpdate;
                                 $rowEvent->result = $result;
                                 $eventResult = $rowEvent->execute();
                                 if ($eventResult->isSuccess()) {
@@ -1343,12 +1343,12 @@ class AcSqlDbTable extends AcSqlDbBase
                     }
                 }
                 if ($continueOperation) {
-                    if ($column->columnType == AcEnumDDColumnType::INTEGER || $column->columnType == AcEnumDDColumnType::DOUBLE) {
+                    if ($column->columnType == AcEnumDDColumnType::Integer || $column->columnType == AcEnumDDColumnType::Double) {
                         if (!is_numeric($value)) {
                             $result->setFailure(message: "Invalid numeric value for column : $column->columnName");
                             break;
                         }
-                    } else if ($column->columnType == AcEnumDDColumnType::DATE || $column->columnType == AcEnumDDColumnType::DATETIME || $column->columnType == AcEnumDDColumnType::TIME) {
+                    } else if ($column->columnType == AcEnumDDColumnType::Date || $column->columnType == AcEnumDDColumnType::Datetime || $column->columnType == AcEnumDDColumnType::Time) {
                         if (!empty($value) && $value !== "NOW") {
                             try {
                                 new DateTime($value);

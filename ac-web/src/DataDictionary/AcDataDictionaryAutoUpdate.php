@@ -28,11 +28,11 @@ class AcDataDictionaryAutoUpdate{
         $content = new AcApiDocContent();
         $content->encoding = "application/json";
         $contentSchema = [
-            "type" => AcEnumApiDataType::OBJECT,
+            "type" => AcEnumApiDataType::Object,
             "properties" => [
                 "row" => $schema,
                 "rows" => [
-                    "type" => AcEnumApiDataType::ARRAY,
+                    "type" => AcEnumApiDataType::Array,
                     "items" => $schema
                 ]
             ]
@@ -41,7 +41,7 @@ class AcDataDictionaryAutoUpdate{
         $requestBody = new AcApiDocRequestBody();
         $requestBody->addContent(content: $content);
         $acApiDocRoute->requestBody = $requestBody;
-        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::UPDATE, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
+        $responses = AcApiDocUtils::getApiDocRouteResponsesForOperation(operation:AcEnumDDRowOperation::Update, acDDTable:$this->acDDTable,acApiDoc:$this->acDataDictionaryAutoApi->acWeb->acApiDoc);
         foreach ($responses as $response) {
             $acApiDocRoute->addResponse(acApiDocResponse: $response);
         }  

@@ -1,71 +1,203 @@
 <?php
 
 namespace AcDataDictionary\Models;
-require_once 'AcDDTableColumn.php';
-require_once 'AcDDTableProperty.php';
-require_once 'AcDataDictionary.php';
-use AcExtensions\AcExtensionMethods;
-use Autocode\Annotaions\AcBindJsonProperty;
-use Autocode\Utils\AcJsonUtils;
 
+use Autocode\Annotations\AcBindJsonProperty;
+use Autocode\Enums\AcEnumLogicalOperator;
+use Autocode\Enums\AcEnumConditionOperator;
+use Autocode\Utils\AcJsonUtils;
+use AcDataDictionary\Models\AcDDCondition;
+use Autocode\Models\AcFilter;
+use Autocode\Models\AcFilterGroup;
+
+/**
+ * Represents a group of conditions linked by a logical operator.
+ *
+ * This class allows for the construction of complex, nested query conditions
+ * by grouping AcDDCondition and other AcDDConditionGroup objects.
+ * This enables creating expressions like `(condition1 AND condition2) OR condition3`.
+ *
+ * @example
+ * // Represents: (age > 18 AND city = 'New York')
+ * $group = (new AcDDConditionGroup())
+ *     ->setOperator(AcEnumLogicalOperator::And)
+ *     ->addCondition('age', AcEnumConditionOperator::GREATER_THAN, 18)
+ *     ->addCondition('city', AcEnumConditionOperator::EQUALS, 'New York');
+ */
 class AcDDConditionGroup
 {
-    const KEY_DATABASE_TYPE = "database_type";
-    const KEY_CONDITIONS = "conditions";
-    const KEY_OPERATOR = "operator";
+    public const KEY_DATABASE_TYPE = 'databaseType';
+    public const KEY_CONDITIONS = 'conditions';
+    public const KEY_OPERATOR = 'operator';
 
-    #[AcBindJsonProperty(key: AcDDConditionGroup::KEY_DATABASE_TYPE)]
-    public string $databaseType = "";
+    /**
+     * Specifies the target database type for this condition group.
+     * Allows for database-specific logic, e.g., 'mysql', 'postgres'.
+     */
+    #[AcBindJsonProperty(key: self::KEY_DATABASE_TYPE)]
+    public string $databaseType = '';
+
+    /**
+     * List of conditions or nested condition groups.
+     * Contains instances of AcDDCondition and/or AcDDConditionGroup.
+     *
+     * @var array<AcDDCondition|AcDDConditionGroup>
+     */
     public array $conditions = [];
-    public string $operator = "";
 
-    public static function instanceFromJson(array $jsonData): self {
+    /**
+     * The logical operator that joins the items in the conditions list.
+     */
+    #[AcBindJsonProperty(key: self::KEY_OPERATOR)]
+    public AcEnumLogicalOperator $operator = AcEnumLogicalOperator::Unknown;
+
+    public function __construct()
+    {
+        // Empty constructor – properties have defaults
+    }
+
+    /**
+     * Factory: Creates a new AcDDConditionGroup from an AcFilterGroup.
+     */
+    public static function instanceFromFilterGroup(AcFilterGroup $filterGroup): self
+    {
+        $group = new self();
+        $group->fromFilterGroup($filterGroup);
+        return $group;
+    }
+
+    /**
+     * Factory: Creates and populates a condition group from JSON-like array.
+     */
+    public static function instanceFromJson(array $jsonData): self
+    {
         $instance = new self();
-        $instance->fromJson(jsonData: $jsonData);
+        $instance->fromJson($jsonData);
         return $instance;
     }
 
-    public function addCondition(string $columnName, string $operator, mixed $value): static
+    /**
+     * Adds a simple condition to this group.
+     */
+    public function addCondition(
+        string $key,
+        AcEnumConditionOperator $operator,
+        mixed $value
+    ): self {
+        $this->conditions[] = AcDDCondition::instanceFromJson([
+            AcDDCondition::KEY_KEY => $key,
+            AcDDCondition::KEY_OPERATOR => $operator->value,
+            AcDDCondition::KEY_VALUE => $value,
+        ]);
+
+        return $this;
+    }
+
+    /**
+     * Adds a condition from an existing AcFilter.
+     */
+    public function addConditionFromFilter(AcFilter $filter): self
     {
-        $this->conditions[] = AcDDCondition::instanceFromJson(jsonData: [
-            AcDDCondition::KEY_COLUMN_NAME => $columnName,
-            AcDDCondition::KEY_OPERATOR => $operator,
-            AcDDCondition::KEY_VALUE => $value
-        ]);
+        $this->conditions[] = AcDDCondition::instanceFromFilter($filter);
         return $this;
     }
 
-    public function addConditionGroup(array $conditions, ?string $operator = AcEnumDDLogicalOperator::AND): static {
-        $this->conditions[] = AcDDConditionGroup::instanceFromJson(jsonData: [
-            AcDDConditionGroup::KEY_CONDITIONS => $conditions,
-            AcDDConditionGroup::KEY_OPERATOR => $operator
-        ]);
+    /**
+     * Adds all conditions from an AcFilterGroup (including nested groups).
+     */
+    public function addConditionsFromFilterGroup(AcFilterGroup $filterGroup): self
+    {
+        foreach ($filterGroup->filters as $filter) {
+            $this->addConditionFromFilter($filter);
+        }
+
+        foreach ($filterGroup->filterGroups as $childGroup) {
+            $this->conditions[] = self::instanceFromFilterGroup($childGroup);
+        }
+
         return $this;
     }
 
-    public function fromJson(array $jsonData = []): static {
-        if(AcExtensionMethods::arrayContainsKey(key: self::KEY_CONDITIONS, array: $jsonData)) {
-            foreach ($jsonData[self::KEY_CONDITIONS] as $condition) {
-                if(is_array($condition)){
-                    if(AcExtensionMethods::arrayContainsKey(key: self::KEY_CONDITIONS, array: $condition)) {
-                        $this->conditions[] = AcDDConditionGroup::instanceFromJson(jsonData: $condition);
-                    }
-                    else if(AcExtensionMethods::arrayContainsKey(key: AcDDCondition::KEY_COLUMN_NAME, array: $condition)){
-                        $this->conditions[] = AcDDCondition::instanceFromJson(jsonData: $condition);
-                    }
+    /**
+     * Adds a nested condition group.
+     */
+    public function addConditionGroup(
+        array $conditions,
+        AcEnumLogicalOperator $operator = AcEnumLogicalOperator::And
+    ): self {
+        $group = self::instanceFromJson([
+            self::KEY_CONDITIONS => $conditions,
+            self::KEY_OPERATOR => $operator->value,
+        ]);
+
+        $this->conditions[] = $group;
+        return $this;
+    }
+
+    /**
+     * Populates this instance from an AcFilterGroup.
+     */
+    public function fromFilterGroup(AcFilterGroup $filterGroup): self
+    {
+        $this->operator = $filterGroup->operator;
+        $this->conditions = [];
+
+        foreach ($filterGroup->filters as $filter) {
+            $this->conditions[] = AcDDCondition::instanceFromFilter($filter);
+        }
+
+        foreach ($filterGroup->filterGroups as $childGroup) {
+            $this->conditions[] = self::instanceFromFilterGroup($childGroup);
+        }
+
+        return $this;
+    }
+
+    /**
+     * Populates the instance from a JSON-like array (handles polymorphism).
+     */
+    public function fromJson(array $jsonData): self
+    {
+        $json = $jsonData;
+
+        if (isset($json[self::KEY_CONDITIONS]) && is_array($json[self::KEY_CONDITIONS])) {
+            $this->conditions = [];
+            foreach ($json[self::KEY_CONDITIONS] as $item) {
+                if (!is_array($item)) {
+                    continue;
                 }
-                else{
-                    $this->conditions[] = $condition;
+
+                // Nested group if it has 'conditions' key
+                if (isset($item[self::KEY_CONDITIONS])) {
+                    $this->conditions[] = self::instanceFromJson($item);
+                }
+                // Simple condition if it has 'key'
+                elseif (isset($item[AcDDCondition::KEY_KEY])) {
+                    $this->conditions[] = AcDDCondition::instanceFromJson($item);
                 }
             }
-            unset($jsonData[self::KEY_CONDITIONS]);
+            unset($json[self::KEY_CONDITIONS]);
         }
-        AcJsonUtils::setInstancePropertiesFromJsonData(instance: $this, jsonData: $jsonData);
+
+        AcJsonUtils::setInstancePropertiesFromJsonData(
+            instance: $this,
+            jsonData: $json
+        );
+
         return $this;
     }
 
-    public function toJson(): array {
-        return AcJsonUtils::getJsonDataFromInstance(instance: $this);
+    /**
+     * Serializes this group to a JSON-compatible array.
+     */
+    public function toJson(): array
+    {
+        $result = AcJsonUtils::getJsonDataFromInstance($this);
+
+        // Override operator with string value
+        $result[self::KEY_OPERATOR] = $this->operator->value;
+
+        return $result;
     }
 
     public function __toString(): string

@@ -29,14 +29,14 @@ class AcSqlDbTableColumn extends AcSqlDbBase {
         $this->acDDTableColumn =  AcDataDictionary::getTableColumn(tableName: $tableName,columnName:$columnName, dataDictionaryName: $dataDictionaryName);
     }
 
-    public static function getDropColumnStatement(string $tableName,string $columnName,?string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string{
+    public static function getDropColumnStatement(string $tableName,string $columnName,?string $databaseType = AcEnumSqlDatabaseType::Unknown): string{
         $result = "ALTER TABLE ".$tableName." DROP COLUMN ".$columnName.";";
         return $result;
     }
 
     public function getAddColumnStatement():string{
         $result = "";
-        if ($this->databaseType == AcEnumSqlDatabaseType::MYSQL) {
+        if ($this->databaseType == AcEnumSqlDatabaseType::MySql) {
             $result = "ALTER TABLE ".$this->tableName." ADD COLUMN ".$this->getColumnDefinitionForStatement();
         }
         return $result;
@@ -49,83 +49,83 @@ class AcSqlDbTableColumn extends AcSqlDbBase {
         $size = $this->acDDTableColumn->getSize();
         $isAutoIncrementSet = false;
         $isPrimaryKeySet = false;
-        if ($this->databaseType == AcEnumSqlDatabaseType::MYSQL) {
-            $columnType = "TEXT";
+        if ($this->databaseType == AcEnumSqlDatabaseType::MySql) {
+            $sqlColumnType = "TEXT";
             switch ($columnType) {
-                case AcEnumDDColumnType::AUTO_INCREMENT:
-                    $columnType = 'INT AUTO_INCREMENT PRIMARY KEY';
+                case AcEnumDDColumnType::AutoIncrement:
+                    $sqlColumnType = 'INT AUTO_INCREMENT PRIMARY KEY';
                     $isAutoIncrementSet = true;
                     $isPrimaryKeySet = true;
                     break;
-                case AcEnumDDColumnType::BLOB:
-                    $columnType = "LONGBLOB";
+                case AcEnumDDColumnType::Blob:
+                    $sqlColumnType = "LONGBLOB";
                     if ($size > 0) {
                         if ($size <= 255) {
-                            $columnType = "TINYBLOB";
+                            $sqlColumnType = "TINYBLOB";
                         }
                         if ($size <= 65535) {
-                            $columnType = "BLOB";
+                            $sqlColumnType = "BLOB";
                         } else if ($size <= 16777215) {
-                            $columnType = "MEDIUMBLOB";
+                            $sqlColumnType = "MEDIUMBLOB";
                         }
                     }
                     break;
-                case AcEnumDDColumnType::DATE:
-                    $columnType = 'DATE';
+                case AcEnumDDColumnType::Date:
+                    $sqlColumnType = 'DATE';
                     break;
-                case AcEnumDDColumnType::DATETIME:
-                    $columnType = 'DATETIME';
+                case AcEnumDDColumnType::Datetime:
+                    $sqlColumnType = 'DATETIME';
                     break;
-                case AcEnumDDColumnType::DOUBLE:
-                    $columnType = 'DOUBLE';
+                case AcEnumDDColumnType::Double:
+                    $sqlColumnType = 'DOUBLE';
                     break;
-                case AcEnumDDColumnType::UUID:
-                    $columnType = 'CHAR(36)';
+                case AcEnumDDColumnType::Uuid:
+                    $sqlColumnType = 'CHAR(36)';
                     break;
-                case AcEnumDDColumnType::INTEGER:
-                    $columnType = 'INT';
+                case AcEnumDDColumnType::Integer:
+                    $sqlColumnType = 'INT';
                     if ($size > 0) {
                         if ($size <= 255) {
-                            $columnType = "TINYINT";
+                            $sqlColumnType = "TINYINT";
                         } else if ($size <= 65535) {
-                            $columnType = "SMALLINT";
+                            $sqlColumnType = "SMALLINT";
                         } else if ($size <= 16777215) {
-                            $columnType = "MEDIUMINT";
+                            $sqlColumnType = "MEDIUMINT";
                         } else if ($size <= 18446744073709551615) {
-                            $columnType = "BIGINT";
+                            $sqlColumnType = "BIGINT";
                         }
                     }
                     break;
-                case AcEnumDDColumnType::JSON:
-                    $columnType = 'LONGTEXT';
+                case AcEnumDDColumnType::Json:
+                    $sqlColumnType = 'LONGTEXT';
                     break;
-                case AcEnumDDColumnType::STRING:
+                case AcEnumDDColumnType::String:
                     if ($size == 0) {
                         $size = 255;
                     }
-                    $columnType = "VARCHAR($size)";
+                    $sqlColumnType = "VARCHAR($size)";
                     break;
-                case AcEnumDDColumnType::TEXT:
-                    $columnType = 'LONGTEXT';
+                case AcEnumDDColumnType::Text:
+                    $sqlColumnType = 'LONGTEXT';
                     if ($size > 0) {
                         if ($size <= 255) {
-                            $columnType = "TINYTEXT";
+                            $sqlColumnType = "TINYTEXT";
                         }
                         if ($size <= 65535) {
-                            $columnType = "TEXT";
+                            $sqlColumnType = "TEXT";
                         } else if ($size <= 16777215) {
-                            $columnType = "MEDIUMTEXT";
+                            $sqlColumnType = "MEDIUMTEXT";
                         }
                     }
                     break;
-                case AcEnumDDColumnType::TIME:
-                    $columnType = 'TIME';
+                case AcEnumDDColumnType::Time:
+                    $sqlColumnType = 'TIME';
                     break;
-                case AcEnumDDColumnType::TIMESTAMP:
-                    $columnType = 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
+                case AcEnumDDColumnType::Timestamp:
+                    $sqlColumnType = 'TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP';
                     break;
             }
-            $result = "$this->columnName $columnType";
+            $result = "$this->columnName $sqlColumnType";
             if ($this->acDDTableColumn->isAutoIncrement() && !$isAutoIncrementSet) {
                 $result .= " AUTO_INCREMENT";
             }
@@ -141,25 +141,25 @@ class AcSqlDbTableColumn extends AcSqlDbBase {
             if ($defaultValue != null) {
                 // $result.=" DEFAULT $defaultValue";
             }
-        } else if ($this->databaseType == AcEnumSqlDatabaseType::SQLITE) {
-            $columnType = "TEXT";
+        } else if ($this->databaseType == AcEnumSqlDatabaseType::Sqlite) {
+            $sqlColumnType = "TEXT";
             switch ($columnType) {
-                case AcEnumDDColumnType::AUTO_INCREMENT:
-                    $columnType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
+                case AcEnumDDColumnType::AutoIncrement:
+                    $sqlColumnType = 'INTEGER PRIMARY KEY AUTOINCREMENT';
                     $isAutoIncrementSet = true;
                     $isPrimaryKeySet = true;
                     break;
-                case AcEnumDDColumnType::DOUBLE:
-                    $columnType = 'REAL';
+                case AcEnumDDColumnType::Double:
+                    $sqlColumnType = 'REAL';
                     break;
-                case AcEnumDDColumnType::BLOB:
-                    $columnType = 'BLOB';
+                case AcEnumDDColumnType::Blob:
+                    $sqlColumnType = 'BLOB';
                     break;
-                case AcEnumDDColumnType::INTEGER:
-                    $columnType = 'INTEGER';
+                case AcEnumDDColumnType::Integer:
+                    $sqlColumnType = 'INTEGER';
                     break;
             }
-            $result = "$this->columnName $columnType";
+            $result = "$this->columnName $sqlColumnType";
             if ($this->acDDTableColumn->isAutoIncrement() && !$isAutoIncrementSet) {
                 $result .= " AUTOINCREMENT";
             }

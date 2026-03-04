@@ -17,6 +17,6 @@ use Autocode\AcLogger;
 
 class AcSqlDatabase {
     public static string $dataDictionaryName = "default";
-    public static string $databaseType = AcEnumSqlDatabaseType::UNKNOWN;
+    public static AcEnumSqlDatabaseType $databaseType = AcEnumSqlDatabaseType::Unknown;
     public static ?AcSqlConnection $sqlConnection = null;    
 }

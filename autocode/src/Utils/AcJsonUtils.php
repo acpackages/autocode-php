@@ -1,131 +1,169 @@
 <?php
 
 namespace Autocode\Utils;
-require_once __DIR__ . "./../Annotations/AcBindJsonProperty.php";
-use AcExtensions\AcExtensionMethods;
-use Autocode\Annotaions\AcBindJsonProperty;
-use ReflectionClass;
+
+require_once __DIR__ . "/../Annotations/AcBindJsonProperty.php";
+
+use Autocode\Annotations\AcBindJsonProperty;
 use ReflectionObject;
 use ReflectionProperty;
 
 class AcJsonUtils
 {
-    static function getJsonDataFromInstance(object $instance): array
+    /**
+     * Converts an object instance to a JSON-compatible array.
+     * Skips properties marked with skipInToJson = true.
+     */
+    public static function getJsonDataFromInstance(object $instance): array
     {
         $result = [];
         $ref = new ReflectionObject($instance);
+
         foreach ($ref->getProperties() as $property) {
+            // Make private/protected properties accessible
+            $property->setAccessible(true);
+
             $propertyName = $property->name;
             $jsonKey = $propertyName;
-            $bindJsonAttributeInstance = null;
-            $bindJsonAttributes = $property->getAttributes(name: AcBindJsonProperty::class);
-            $continueOperation = true;
-            if (!empty($bindJsonAttributes)) {
-                $bindJsonAttributeInstance = $bindJsonAttributes[0]->newInstance();
-                if($bindJsonAttributeInstance->key != null){
-                    $jsonKey = $bindJsonAttributeInstance->key;
+            $skipInToJson = false;
+
+            $attributes = $property->getAttributes(AcBindJsonProperty::class);
+            if (!empty($attributes)) {
+                $attrInstance = $attributes[0]->newInstance();
+                if ($attrInstance->key !== null) {
+                    $jsonKey = $attrInstance->key;
                 }
-                if($bindJsonAttributeInstance->skipInToJson == true){
-                    $continueOperation = false;
-                }
+                $skipInToJson = $attrInstance->skipInToJson ?? false;
             }
-            if($continueOperation){
-                $propertyValue = $property->getValue($instance);
-                if ($propertyValue != null) {
-                    $propertyValue = self::getJsonForPropertyValue(propertyValue: $propertyValue);
-                    $result[$jsonKey] = $propertyValue;
-                }
-            }            
+
+            // Skip if marked to skip in toJson
+            if ($skipInToJson) {
+                continue;
+            }
+
+            $value = $property->getValue($instance);
+
+            // Only include non-null values (you can change this behavior if needed)
+            if ($value !== null) {
+                $result[$jsonKey] = self::getJsonForPropertyValue($value);
+            }
         }
+
         return $result;
     }
 
-    static function getJsonForPropertyValue(mixed $propertyValue): mixed
+    /**
+     * Recursively converts a value to its JSON representation.
+     * Handles objects with toJson() method and arrays.
+     */
+    public static function getJsonForPropertyValue(mixed $value): mixed
     {
-        $result = $propertyValue;
-        if (is_object($propertyValue)) {
-            $valueRef = new ReflectionObject($propertyValue);
-            if ($valueRef->hasMethod("toJson")) {
-                $result = $propertyValue->toJson();
+        if (is_object($value)) {
+            $ref = new ReflectionObject($value);
+            if ($ref->hasMethod('toJson')) {
+                return $value->toJson();
             }
         }
-        if (is_array($propertyValue)) {
-            $propertyValues = [];
-            foreach ($propertyValue as $key => $value) {
-                $propertyValues[$key] = self::getJsonForPropertyValue(propertyValue: $value);
+
+        if (is_array($value)) {
+            $result = [];
+            foreach ($value as $key => $item) {
+                $result[$key] = self::getJsonForPropertyValue($item);
             }
-            $result = $propertyValues;
+            return $result;
         }
-        return $result;
+
+        return $value;
     }
 
-    static function instanceToJson(object $instance): array
+    /**
+     * Legacy / alternative method — calls toJson() if available, otherwise falls back.
+     */
+    public static function instanceToJson(object $instance): array
     {
-        $result = [];
         $ref = new ReflectionObject($instance);
-        if ($ref->hasConstant("toJson")) {
-            $result = $instance->toJson();
-        } else {
-            $result = self::getJsonDataFromInstance($instance);
+        if ($ref->hasMethod('toJson')) {
+            return $instance->toJson();
         }
-        return $result;
+
+        return self::getJsonDataFromInstance($instance);
     }
 
-    static function setInstancePropertiesFromJsonData(object &$instance, array $jsonData): object {
+    /**
+     * Populates an object instance from JSON data.
+     * Skips properties marked with skipInFromJson = true.
+     */
+    public static function setInstancePropertiesFromJsonData(object &$instance, array $jsonData): object
+    {
         $ref = new ReflectionObject($instance);
+
         foreach ($ref->getProperties() as $property) {
-            self::setInstancePropertyValueFromJson(instance: $instance, property: $property, jsonData: $jsonData);
+            self::setInstancePropertyValueFromJson($instance, $property, $jsonData);
         }
+
         return $instance;
     }
 
-    static function setInstancePropertyValueFromJson(object &$instance, ReflectionProperty &$property, array $jsonData): object
-    {
-        $continueOperation = true;
+    /**
+     * Sets a single property value from JSON data, respecting skipInFromJson.
+     */
+    public static function setInstancePropertyValueFromJson(
+        object &$instance,
+        ReflectionProperty $property,
+        array $jsonData
+    ): object {
+        $property->setAccessible(true);
+
         $propertyName = $property->name;
         $jsonKey = $propertyName;
-        $bindJsonAttributeInstance = null;
-        $bindJsonAttributes = $property->getAttributes(name: AcBindJsonProperty::class);
-        if (!empty($bindJsonAttributes)) {
-            $bindJsonAttributeInstance = $bindJsonAttributes[0]->newInstance();
-            if($bindJsonAttributeInstance->key != null){
-                $jsonKey = $bindJsonAttributeInstance->key;
+        $skipInFromJson = false;
+        $arrayType = null;
+
+        $attributes = $property->getAttributes(AcBindJsonProperty::class);
+        if (!empty($attributes)) {
+            $attrInstance = $attributes[0]->newInstance();
+            if ($attrInstance->key !== null) {
+                $jsonKey = $attrInstance->key;
             }
-            if($bindJsonAttributeInstance->skipInFromJson == true){
-                $continueOperation = false;
+            $skipInFromJson = $attrInstance->skipInFromJson ?? false;
+            $arrayType = $attrInstance->arrayType ?? null;
+        }
+
+        if ($skipInFromJson) {
+            return $instance; // Skip this property
+        }
+
+        if (!array_key_exists($jsonKey, $jsonData)) {
+            return $instance;
+        }
+
+        $value = $jsonData[$jsonKey];
+
+        $propertyType = $property->getType();
+        if ($propertyType !== null) {
+            $typeName = $propertyType->getName();
+
+            // Handle array of objects case
+            if ($typeName === 'array' && is_array($value) && $arrayType !== null) {
+                $arrayValues = [];
+                foreach ($value as $item) {
+                    if (is_array($item)) {
+                        $obj = new $arrayType();
+                        self::setInstancePropertiesFromJsonData($obj, $item);
+                        $arrayValues[] = $obj;
+                    }
+                }
+                $value = $arrayValues;
+            }
+            // Handle single nested object
+            elseif (class_exists($typeName) && is_array($value)) {
+                $obj = new $typeName();
+                self::setInstancePropertiesFromJsonData($obj, $value);
+                $value = $obj;
             }
         }
-        if($continueOperation){
-            if(AcExtensionMethods::arrayContainsKey($jsonKey,$jsonData)){
-                $value = $jsonData[$jsonKey];
-                $propertyType = $property->getType();
-                if ($propertyType != null) {
-                    $propertyClassName = $propertyType->getName();
-                    if($propertyName == "array" && is_array($value)){
-                        if($bindJsonAttributeInstance!=null){
-                            if($bindJsonAttributeInstance->arrayType != null){
-                                $propertyArrayValue = [];
-                                foreach ($value as $key => $arrayValue) {
-                                    $object = new $bindJsonAttributeInstance->arrayType();
-                                    AcJsonUtils::setInstancePropertiesFromJsonData(instance: $object, jsonData: $arrayValue);
-                                    $propertyArrayValue[] = $object;
-                                }
-                                $value = $propertyArrayValue;
-                            }
-                        }
-                    }
-                    else{
-                        if (class_exists($propertyClassName) && is_array(value: $value)) {
-                            $object = new $propertyClassName();
-                            AcJsonUtils::setInstancePropertiesFromJsonData(instance: $object, jsonData: $value);
-                            $value = $object;
-                        }
-                    }                    
-                }
-                $property->setValue( $instance,  $value);
-            } 
-        }               
+
+        $property->setValue($instance, $value);
         return $instance;
     }
 }
-?>

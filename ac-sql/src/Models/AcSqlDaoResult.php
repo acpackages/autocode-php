@@ -9,12 +9,12 @@ use AcDataDictionary\Enums\AcEnumDDRowOperation;
 
 class AcSqlDaoResult extends AcResult {
     const KEY_ROWS = 'rows';
-    const KEY_AFFECTED_ROWS_COUNT = 'affected_rows_count';
-    const KEY_LAST_INSERTED_ID = 'last_inserted_id';
+    const KEY_AFFECTED_ROWS_COUNT = 'affectedRowsCount';
+    const KEY_LAST_INSERTED_ID = 'lastInsertedId';
     const KEY_OPERATION = 'operation';
-    const KEY_PRIMARY_KEY_COLUMN = 'primary_key_column';
-    const KEY_PRIMARY_KEY_VALUE = 'primary_key_value';
-    const KEY_TOTAL_ROWS = 'total_rows';
+    const KEY_PRIMARY_KEY_COLUMN = 'primaryKeyColumn';
+    const KEY_PRIMARY_KEY_VALUE = 'primaryKeyValue';
+    const KEY_TOTAL_ROWS = 'totalRows';
 
     public array $rows = [];
 
@@ -26,7 +26,7 @@ class AcSqlDaoResult extends AcResult {
 
     #[AcBindJsonProperty(key: AcSqlDaoResult::KEY_LAST_INSERTED_ID)]
     public mixed $lastInsertedIds = null;
-    public string $operation = AcEnumDDRowOperation::UNKNOWN;
+    public AcEnumDDRowOperation $operation = AcEnumDDRowOperation::Unknown;
 
     #[AcBindJsonProperty(key: AcSqlDaoResult::KEY_PRIMARY_KEY_COLUMN)]
     public ?string $primaryKeyColumn = null;
@@ -37,7 +37,7 @@ class AcSqlDaoResult extends AcResult {
     #[AcBindJsonProperty(key: AcSqlDaoResult::KEY_TOTAL_ROWS)]
     public int $totalRows = 0;
 
-    public function __construct(?string $operation = AcEnumDDRowOperation::UNKNOWN) {        
+    public function __construct(?AcEnumDDRowOperation $operation = AcEnumDDRowOperation::Unknown) {        
         $this->operation = $operation;       
     }
 

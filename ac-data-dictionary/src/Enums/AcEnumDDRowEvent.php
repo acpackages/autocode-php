@@ -2,20 +2,35 @@
 
 namespace AcDataDictionary\Enums;
 
-class AcEnumDDRowEvent {
-    const AFTER_DELETE = "after_delete";
-    const AFTER_FORMAT = "after_format";
-    const AFTER_INSERT = "after_insert";
-    const AFTER_MODIFY = "after_modify";
-    const AFTER_SAVE = "after_save";
-    const AFTER_UPDATE = "after_update";
-    const BEFORE_DELETE = "before_delete";
-    const BEFORE_FORMAT = "before_format";
-    const BEFORE_INSERT = "before_insert";
-    const BEFORE_MODIFY = "before_modify";
-    const BEFORE_SAVE = "before_save";
-    const BEFORE_UPDATE = "before_update";
-    const UNKNOWN = "unknown";
+enum AcEnumDDRowEvent: string {
+    case AfterDelete = 'AFTER_DELETE';
+    case AfterFormat = 'AFTER_FORMAT';
+    case AfterInsert = 'AFTER_INSERT';
+    case AfterModify = 'AFTER_MODIFY';
+    case AfterSave = 'AFTER_SAVE';
+    case AfterUpdate = 'AFTER_UPDATE';
+    case BeforeDelete = 'BEFORE_DELETE';
+    case BeforeFormat = 'BEFORE_FORMAT';
+    case BeforeInsert = 'BEFORE_INSERT';
+    case BeforeModify = 'BEFORE_MODIFY';
+    case BeforeSave = 'BEFORE_SAVE';
+    case BeforeUpdate = 'BEFORE_UPDATE';
+    case Unknown = 'UNKNOWN';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

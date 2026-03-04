@@ -5,8 +5,8 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDTableColumnProperty {
-    public const KEY_PROPERTY_NAME = "property_name";
-    public const KEY_PROPERTY_VALUE = "property_value";
+    public const KEY_PROPERTY_NAME = "propertyName";
+    public const KEY_PROPERTY_VALUE = "propertyValue";
 
     #[AcBindJsonProperty(key: AcDDTableColumnProperty::KEY_PROPERTY_NAME)]
     public string $propertyName = "";

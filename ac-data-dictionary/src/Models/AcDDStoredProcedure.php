@@ -7,8 +7,8 @@ use Autocode\Annotaions\AcBindJsonProperty;
 use Autocode\Utils\AcJsonUtils;
 
 class AcDDStoredProcedure {
-    public const KEY_STORED_PROCEDURE_NAME = "stored_procedure_name";
-    public const KEY_STORED_PROCEDURE_CODE = "stored_procedure_code";
+    public const KEY_STORED_PROCEDURE_NAME = "storedProcedureName";
+    public const KEY_STORED_PROCEDURE_CODE = "storedProcedureCode";
 
     #[AcBindJsonProperty(key: AcDDStoredProcedure::KEY_STORED_PROCEDURE_NAME)]
     public string $storedProcedureName = "";

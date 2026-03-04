@@ -54,7 +54,7 @@ function executeTests() {
 
 $dataDictionaryJson = file_get_contents('../assets/data_dictionary.json');
 AcDataDictionary::registerDataDictionaryJsonString($dataDictionaryJson);
-AcSqlDatabase::$databaseType = AcEnumSqlDatabaseType::MYSQL;
+AcSqlDatabase::$databaseType = AcEnumSqlDatabaseType::MySql;
 $acSqlConnection = AcSqlConnection::instanceFromJson([
     "username" => 'root',
     "password" => '',

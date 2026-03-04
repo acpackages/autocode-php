@@ -2,11 +2,26 @@
 
 namespace Autocode\Enums;
 
-class AcEnumEnvironment {
-    const DEVELOPMENT = 'development';
-    const LOCAL = 'local';
-    const PRODUCTION = 'production';
-    const STAGING = 'staging';
+enum AcEnumEnvironment: string {
+    case Development = 'DEVELOPMENT';
+    case Local = 'LOCAL';
+    case Production = 'PRODUCTION';
+    case Staging = 'STAGING';
+
+    public static function fromValue(string $value): ?self
+    {
+        return self::tryFrom($value);
+    }
+
+    public function equals(string $other): bool
+    {
+        return $this->value === $other;
+    }
+
+    public function toJson(): string
+    {
+        return $this->value;
+    }
 }
 
 ?>

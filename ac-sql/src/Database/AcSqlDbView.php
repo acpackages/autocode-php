@@ -18,7 +18,7 @@ class AcSqlDbView extends AcSqlDbBase{
         $this->acDDView = AcDataDictionary::getView(viewName: $viewName, dataDictionaryName: $dataDictionaryName);
     }
 
-    public static function getDropViewStatement(string $viewName,string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string{
+    public static function getDropViewStatement(string $viewName,string $databaseType = AcEnumSqlDatabaseType::Unknown): string{
         $result = "DROP VIEW IF EXISTS $viewName;";
         return $result;
     }

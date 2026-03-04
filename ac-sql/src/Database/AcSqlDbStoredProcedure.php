@@ -19,7 +19,7 @@ class AcSqlDbStoredProcedure  extends AcSqlDbBase {
         $this->acDDStoredProcedure = AcDataDictionary::getStoredProcedure(storedProcedureName: $storedProcedureName, dataDictionaryName: $dataDictionaryName);
     } 
 
-    public static function getDropStoredProcedureStatement(string $storedProcedureName,string $databaseType = AcEnumSqlDatabaseType::UNKNOWN): string{
+    public static function getDropStoredProcedureStatement(string $storedProcedureName,string $databaseType = AcEnumSqlDatabaseType::Unknown): string{
         $result = "DROP PROCEDURE IF EXISTS $storedProcedureName;";
         return $result;
     }

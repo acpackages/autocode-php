@@ -2,15 +2,15 @@
 
 namespace AcWeb\Enums;
 
-class AcEnumWebResponseType {
-    const DOWNLOAD = "download";
-    const FILE = "file";
-    const HTML = "html";
-    const JSON = "json";
-    const NOT_FOUND = "not_found";
-    const RAW = "raw";
-    const TEXT = "text";
-    const VIEW = "view";
+enum AcEnumWebResponseType: string {
+    case Download = 'DOWNLOAD';
+    case File = 'FILE';
+    case Html = 'HTML';
+    case Json = 'JSON';
+    case Redirect = 'REDIRECT';
+    case Raw = 'RAW';
+    case Text = 'TEXT';
+    case View = 'VIEW';
 }
 
 ?>

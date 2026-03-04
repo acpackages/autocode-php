@@ -49,7 +49,7 @@ use ReflectionMethod;
 class AcWeb
 {
     public AcApiDoc $acApiDoc;
-    private array $routeDefinitions = [];
+    public array $routeDefinitions = [];
     private array $staticFiles = [];
     public string $urlPrefix = "";
 
@@ -57,7 +57,7 @@ class AcWeb
     {
         $this->acApiDoc = new AcApiDoc();
         $hookArgs = new AcWebHookCreatedArgs(acWeb: $this);
-        AcHooks::execute(AcEnumWebHook::AC_WEB_CREATED, $this);
+        AcHooks::execute(AcEnumWebHook::AcWebCreated->value, $this);
         $this->staticFiles(__DIR__ . "./../ApiDocs/Swagger/SwaggerUI", "swagger");
         $this->get(url: "/swagger/swagger.json", handler: function () {
             $acApiSwagger = new AcApiSwagger();
@@ -72,23 +72,23 @@ class AcWeb
                     }
                     $acApiDocPath = $paths[$url];
                     $acApiDocRoute = $routeDefinition->documentation;
-                    if ($routeDefinition->method == AcEnumHttpMethod::CONNECT) {
+                    if ($routeDefinition->method == AcEnumHttpMethod::Connect) {
                         $acApiDocPath->connect = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::DELETE) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Delete) {
                         $acApiDocPath->delete = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::GET) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Get) {
                         $acApiDocPath->get = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::HEAD) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Head) {
                         $acApiDocPath->head = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::OPTIONS) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Options) {
                         $acApiDocPath->options = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::PATCH) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Patch) {
                         $acApiDocPath->patch = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::POST) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Post) {
                         $acApiDocPath->post = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::PUT) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Put) {
                         $acApiDocPath->put = $acApiDocRoute;
-                    } else if ($routeDefinition->method == AcEnumHttpMethod::TRACE) {
+                    } else if ($routeDefinition->method == AcEnumHttpMethod::Trace) {
                         $acApiDocPath->trace = $acApiDocRoute;
                     }
                 }
@@ -99,20 +99,23 @@ class AcWeb
         });
     }
 
-    function addHostUrl(string $url): static{
+    function addHostUrl(string $url): static
+    {
         $server = new AcApiDocServer();
         $server->url = $url;
         $this->acApiDoc->addServer($server);
         return $this;
     }
 
-    public function connect(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::CONNECT,acApiDocRoute: $acApiDocRoute);
+    public function connect(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Connect, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    public function delete(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::DELETE,acApiDocRoute: $acApiDocRoute);
+    public function delete(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Delete, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
@@ -124,13 +127,15 @@ class AcWeb
         return array_filter($matches, fn($k) => !is_int($k), ARRAY_FILTER_USE_KEY);
     }
 
-    public function get(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::GET,acApiDocRoute: $acApiDocRoute);
+    public function get(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Get, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    private function getRouteDocFromHandlerReflection(ReflectionMethod|ReflectionFunction $handlerReflection,?AcApiDocRoute $acApiDocRoute = new AcApiDocRoute()): AcApiDocRoute {
-        if($acApiDocRoute == null){
+    private function getRouteDocFromHandlerReflection(ReflectionMethod|ReflectionFunction $handlerReflection, ?AcApiDocRoute $acApiDocRoute = new AcApiDocRoute()): AcApiDocRoute
+    {
+        if ($acApiDocRoute == null) {
             $acApiDocRoute = new AcApiDocRoute();
         }
         foreach ($handlerReflection->getParameters() as $param) {
@@ -154,7 +159,7 @@ class AcWeb
                 } elseif ($instance instanceof AcWebValueFromBody) {
                     $type = $param->getType()?->getName();
                     if ($type && class_exists($type)) {
-                        $schema = AcApiDocUtils::getApiModelRefFromClass(className: $type,acApiDoc: $this->acApiDoc);
+                        $schema = AcApiDocUtils::getApiModelRefFromClass(className: $type, acApiDoc: $this->acApiDoc);
                         $content = new AcApiDocContent();
                         $content->encoding = "application/json";
                         $content->schema = $schema;
@@ -162,24 +167,24 @@ class AcWeb
                         $requestBody->addContent(content: $content);
                         $acApiDocRoute->requestBody = $requestBody;
                     }
-                }
-                elseif($instance instanceof AcWebRouteMeta){
+                } elseif ($instance instanceof AcWebRouteMeta) {
                     foreach ($instance->tags as $tag) {
                         $acApiDocRoute->addTag(tag: $tag);
                     }
-                    if($instance->summary!=null && $instance->summary!=""){
+                    if ($instance->summary != null && $instance->summary != "") {
                         $acApiDocRoute->summary = $instance->summary;
-                    }      
-                    if($instance->description!=null && $instance->description!=""){
+                    }
+                    if ($instance->description != null && $instance->description != "") {
                         $acApiDocRoute->description = $instance->description;
-                    }   
+                    }
                 }
             }
         }
         return $acApiDocRoute;
     }
 
-    private function isValidStaticPath(string $uri): bool {
+    private function isValidStaticPath(string $uri): bool
+    {
         foreach ($this->staticFiles as $staticConfig) {
             $prefix = $staticConfig["prefix"];
             $baseDir = $staticConfig["directory"];
@@ -194,38 +199,45 @@ class AcWeb
         return false;
     }
 
-    public function head(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::HEAD,acApiDocRoute: $acApiDocRoute);
+    public function head(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Head, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    private function matchPath(string $routePath, string $uri): bool{
+    private function matchPath(string $routePath, string $uri): bool
+    {
         $pattern = preg_replace('/\{(\w+)\}/', '(?P<$1>[^/]+)', $routePath);
         $pattern = "@^" . rtrim($pattern, '/') . "$@";
         return AcExtensionMethods::stringRegexMatch(pattern: $pattern, subject: rtrim($uri, '/'));
     }
 
-    public function options(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::OPTIONS,acApiDocRoute: $acApiDocRoute);
+    public function options(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Options, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    public function patch(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::PATCH,acApiDocRoute: $acApiDocRoute);
+    public function patch(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Patch, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    public function post(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::POST,acApiDocRoute: $acApiDocRoute);
+    public function post(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Post, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    public function put(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static{
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::PUT,acApiDocRoute: $acApiDocRoute);
+    public function put(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Put, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
-    public function registerController(string $controllerClass): static{
+    public function registerController(string $controllerClass): static
+    {
         $refClass = new ReflectionClass($controllerClass);
         $classRoute = '';
         foreach ($refClass->getAttributes(name: AcWebRoute::class) as $attr) {
@@ -238,9 +250,9 @@ class AcWeb
                 $instance = $attr->newInstance();
                 $fullPath = $classRoute . '/' . trim($instance->path, '/');
                 $httpMethod = strtolower($instance->method);
-                $routeKey = $httpMethod . '>' . $fullPath;                
+                $routeKey = $httpMethod . '>' . $fullPath;
                 $handlerReflection = new ReflectionMethod($controllerClass, $handlerMethod->getName());
-                $acApiDocRoute = $this->getRouteDocFromHandlerReflection(handlerReflection:$handlerReflection);
+                $acApiDocRoute = $this->getRouteDocFromHandlerReflection(handlerReflection: $handlerReflection);
                 $this->routeDefinitions[$routeKey] = AcWebRouteDefinition::instanceFromJson(jsonData: [
                     AcWebRouteDefinition::KEY_URL => $fullPath,
                     AcWebRouteDefinition::KEY_METHOD => $httpMethod,
@@ -253,7 +265,8 @@ class AcWeb
         return $this;
     }
 
-    public function registerControllersDirectory(string $baseDir): static{
+    public function registerControllersDirectory(string $baseDir): static
+    {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir)) as $file) {
             if (pathinfo($file, PATHINFO_EXTENSION) !== 'php')
                 continue;
@@ -271,7 +284,8 @@ class AcWeb
         return $this;
     }
 
-    public function registerRepositoriesDirectory(string $baseDir): static{
+    public function registerRepositoriesDirectory(string $baseDir): static
+    {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir)) as $file) {
             if (pathinfo($file, PATHINFO_EXTENSION) !== 'php')
                 continue;
@@ -289,7 +303,8 @@ class AcWeb
         return $this;
     }
 
-    public function registerServicesDirectory(string $baseDir): static{
+    public function registerServicesDirectory(string $baseDir): static
+    {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir)) as $file) {
             if (pathinfo($file, PATHINFO_EXTENSION) !== 'php')
                 continue;
@@ -307,7 +322,8 @@ class AcWeb
         return $this;
     }
 
-    public function registerViewsDirectory(string $baseDir): static{
+    public function registerViewsDirectory(string $baseDir): static
+    {
         foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($baseDir)) as $file) {
             if (pathinfo($file, PATHINFO_EXTENSION) !== 'php')
                 continue;
@@ -325,20 +341,22 @@ class AcWeb
         return $this;
     }
 
-    public function route(string $url, callable $handler, string $method,?AcApiDocRoute $acApiDocRoute = null): static{
-        $routeKey = $method . '>' . $url;
+    public function route(string $url, callable $handler, AcEnumHttpMethod $method, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $routeKey = $method->value . '>' . $url;
         $handlerReflection = new ReflectionFunction($handler);
-        $acApiDocRoute = $this->getRouteDocFromHandlerReflection(handlerReflection:$handlerReflection,acApiDocRoute: $acApiDocRoute);
+        $acApiDocRoute = $this->getRouteDocFromHandlerReflection(handlerReflection: $handlerReflection, acApiDocRoute: $acApiDocRoute);
         $this->routeDefinitions[$routeKey] = AcWebRouteDefinition::instanceFromJson(jsonData: [
             AcWebRouteDefinition::KEY_URL => $url,
-            AcWebRouteDefinition::KEY_METHOD => strtolower($method),
+            AcWebRouteDefinition::KEY_METHOD => strtolower($method->value),
             AcWebRouteDefinition::KEY_HANDLER => $handler,
             AcWebRouteDefinition::KEY_DOCUMENTATION => $acApiDocRoute
         ]);
         return $this;
     }
 
-    public function serve(): static{
+    public function serve(): static
+    {
         $request = new AcWebRequest();
         $url = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH));
         if (str_starts_with($url, $this->urlPrefix)) {
@@ -353,17 +371,28 @@ class AcWeb
         $request->body = json_decode(file_get_contents('php://input'), true) ?? [];
         $foundHandler = false;
         $routeKey = $request->method . '>' . $url;
+
         $routeDefinition = null;
         if (isset($this->routeDefinitions[$routeKey])) {
+            // echo "<br>Found route by key";
             $routeDefinition = $this->routeDefinitions[$routeKey];
         }
-        foreach ($this->routeDefinitions as $route) {
-            if (!$foundHandler && $route->method === $request->method && $this->matchPath($route->url, $request->url)) {
-                $routeDefinition = $route;
-                break;
+        if ($routeDefinition == null) {
+            foreach ($this->routeDefinitions as $route) {
+                // echo "<br>$route->method   ==>  " . $route->url . " Request Details  " . $request->method . "   ==>   " . $request->url;
+
+                // echo "<br>Route Match ==>  " . ($this->matchPath($route->url, $request->url) ? "Yes" : "No");
+                if (!$foundHandler && $route->method == $request->method && ($route->url == $request->url || $this->matchPath($route->url, $request->url))) {
+                    $routeDefinition = $route;
+                    break;
+                }
             }
         }
+
+        // echo "<br>Route Definition = ".($routeDefinition == null?'True':'False');
+
         if ($routeDefinition != null) {
+            // echo "<br>Found route definition";
             $foundHandler = true;
             $controller = null;
             $method = null;
@@ -379,11 +408,10 @@ class AcWeb
                 $valueSet = false;
                 $parameterType = $parameter->getType()?->getName();
                 $attrs = $parameter->getAttributes();
-                if($parameterType == AcWebRequest::class) {
+                if ($parameterType == AcWebRequest::class) {
                     $args[] = $request;
                     $valueSet = true;
-                }
-                else{
+                } else {
                     foreach ($attrs as $attribute) {
                         $instance = $attribute->newInstance();
                         $key = $attribute->getArguments()[0] ?? $parameter->getName();
@@ -421,7 +449,7 @@ class AcWeb
                             }
                         }
                     }
-                }                
+                }
                 if (!$valueSet) {
                     $args[] = $parameter->isDefaultValueAvailable() ? $parameter->getDefaultValue() : null;
                 }
@@ -440,12 +468,13 @@ class AcWeb
         }
         if (!$foundHandler) {
             http_response_code(404);
-            echo json_encode(['error' => 'Route not found','routes']);
+            echo json_encode(["status" => "failure", 'error' => 'Route not found']);
         }
         return $this;
     }
 
-    private function serveStaticFiles(string $uri): bool {
+    private function serveStaticFiles(string $uri): bool
+    {
         foreach ($this->staticFiles as $staticConfig) {
             $prefix = $staticConfig["prefix"];
             $baseDir = $staticConfig["directory"];
@@ -464,7 +493,8 @@ class AcWeb
         return false;
     }
 
-    public function staticFiles(string $directory, string $urlPrefix = ""): static {
+    public function staticFiles(string $directory, string $urlPrefix = ""): static
+    {
         if (!str_starts_with($urlPrefix, "/")) {
             $urlPrefix = "/" . $urlPrefix;
         }
@@ -475,8 +505,9 @@ class AcWeb
         return $this;
     }
 
-    public function trace(string $url, callable $handler,?AcApiDocRoute $acApiDocRoute = null): static {
-        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::TRACE,acApiDocRoute: $acApiDocRoute);
+    public function trace(string $url, callable $handler, ?AcApiDocRoute $acApiDocRoute = null): static
+    {
+        $this->route(url: $url, handler: $handler, method: AcEnumHttpMethod::Trace, acApiDocRoute: $acApiDocRoute);
         return $this;
     }
 
