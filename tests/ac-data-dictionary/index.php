@@ -3,10 +3,10 @@ Autocode SQL
 <?php 
 require '../../ac-data-dictionary/vendor/autoload.php';
 use AcDataDictionary\Models\AcDataDictionary;
-$dataDictionaryJson = file_get_contents('../assets/data_dictionary.json');
+$dataDictionaryJson = file_get_contents('../assets/samaaj.json');
 AcDataDictionary::registerDataDictionaryJsonString($dataDictionaryJson);
 $dataDictionary = AcDataDictionary::fromJsonString($dataDictionaryJson);
 // print_r($dataDictionary->toJson());
-$table = $dataDictionary->getTable('companies');
+$table = $dataDictionary->getTable('members');
 print_r($table->toJson());
 ?>

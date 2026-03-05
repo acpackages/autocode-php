@@ -621,7 +621,7 @@ class AcSqlDbTable extends AcSqlDbBase
         return $result;
     }
 
-    public function getRows(?string $selectStatement = "",?string $condition = "", ?string $orderBy = "", ?string $mode = AcEnumDDSelectMode::List , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult {
+    public function getRows(?string $selectStatement = "",?string $condition = "", ?string $orderBy = "", ?AcEnumDDSelectMode $mode = AcEnumDDSelectMode::List , ?int $pageNumber = -1, ?int $pageSize = -1, ?array $parameters = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult(operation: AcEnumDDRowOperation::Select);
         try {
             if($selectStatement == ""){

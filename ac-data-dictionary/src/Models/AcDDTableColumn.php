@@ -410,7 +410,12 @@ class AcDDTableColumn
         }
 
         if (isset($json[self::KEY_COLUMN_TYPE])) {
-            $this->columnType = AcEnumDDColumnType::fromValue($json[self::KEY_COLUMN_TYPE]);
+            if($json[self::KEY_COLUMN_TYPE] instanceof AcEnumDDColumnType){
+                $this->columnType = $json[self::KEY_COLUMN_TYPE];
+            }
+            else{
+                $this->columnType = AcEnumDDColumnType::fromValue($json[self::KEY_COLUMN_TYPE]);
+            }
             unset($json[self::KEY_COLUMN_TYPE]);
         }
 

@@ -19,7 +19,7 @@ class AcSqlDbTableColumn extends AcSqlDbBase {
     public string $columnName = "";
     public string $tableName = "";
     public AcDDTable $acDDTable;
-    public AcDDTableColumn $acDDTableColumn;
+    public ?AcDDTableColumn $acDDTableColumn;
 
     public function __construct(string $tableName,string $columnName, string $dataDictionaryName = "default"){
         parent::__construct(dataDictionaryName: $dataDictionaryName);

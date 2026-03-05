@@ -33,7 +33,7 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
         try {
             $continueOperation = true;
             $updateAvailable = false;
-            if($this->dataDictionaryName != AcSMDataDictionary::DATA_DICTIONARY_NAME){
+            if($this->dataDictionaryName != AcSMDataDictionary::$DATA_DICTIONARY_NAME){
                 $this->logger->log("Checking if database data dictionary version is same as current data dictionary version...");
                 $getRowsResult = $this->acSqlDDTableSchemaDetails->getRows(condition:TblSchemaDetails::AC_SCHEMA_DETAIL_KEY." = @key",parameters:[
                     "@key"=>SchemaDetails::KEY_DATA_DICTIONARY_VERSION
@@ -683,11 +683,11 @@ class AcSqlDbSchemaManager extends AcSqlDbBase {
     {
         $result = new AcResult();
         try {            
-            if (!AcExtensionMethods::arrayContainsKey(AcSMDataDictionary::DATA_DICTIONARY_NAME, AcDataDictionary::$dataDictionaries)) {
+            if (!AcExtensionMethods::arrayContainsKey(AcSMDataDictionary::$DATA_DICTIONARY_NAME, AcDataDictionary::$dataDictionaries)) {
                 $this->logger->log(args: "Registering schema data dictionary...");
-                AcDataDictionary::registerDataDictionary(AcSMDataDictionary::DATA_DICTIONARY, AcSMDataDictionary::DATA_DICTIONARY_NAME);
-                $this->acSqlDDTableSchemaDetails = new AcSqlDbTable(tableName:AcSchemaManagerTables::SCHEMA_DETAILS,dataDictionaryName:AcSMDataDictionary::DATA_DICTIONARY_NAME);
-                $this->acSqlDDTableSchemaLogs = new AcSqlDbTable(tableName:AcSchemaManagerTables::SCHEMA_LOGS,dataDictionaryName:AcSMDataDictionary::DATA_DICTIONARY_NAME);
+                AcDataDictionary::registerDataDictionary(AcSMDataDictionary::getDataDictionary(), AcSMDataDictionary::$DATA_DICTIONARY_NAME);
+                $this->acSqlDDTableSchemaDetails = new AcSqlDbTable(tableName:AcSchemaManagerTables::SCHEMA_DETAILS,dataDictionaryName:AcSMDataDictionary::$DATA_DICTIONARY_NAME);
+                $this->acSqlDDTableSchemaLogs = new AcSqlDbTable(tableName:AcSchemaManagerTables::SCHEMA_LOGS,dataDictionaryName:AcSMDataDictionary::$DATA_DICTIONARY_NAME);
                 $acSchemaManager = new AcSqlDbSchemaManager();
                 $acSchemaManager->dataDictionaryName = "_ac_schema";
                 $initSchemaResult = $acSchemaManager->initDatabase();
