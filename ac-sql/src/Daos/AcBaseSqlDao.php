@@ -74,7 +74,39 @@ class AcBaseSqlDao {
     public function executeStatement(string $statement, ?string $operation = AcEnumDDRowOperation::Unknown, ?array $parameters = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult();
         return $result;
-    }    
+    }
+
+    public function executeSqlOperations(array $operations): AcResult {
+        $result = new AcResult();
+        $db = $this->getConnectionObject();
+        if (!$db) {
+            $result->setFailure(message: 'Database connection error');
+            return $result;
+        }
+
+        try {
+            $db->beginTransaction();
+            foreach ($operations as $operation) {
+                if ($operation instanceof AcSqlOperation) {
+                    $parameterValues = [];
+                    $setParametersResult = $this->setSqlStatementParameters(
+                        $operation->statement,
+                        statementParametersList: $parameterValues,
+                        passedParameters: $operation->parameters,
+                        returnMap: false
+                    );
+                    $stmt = $db->prepare($setParametersResult['statement']);
+                    $stmt->execute($setParametersResult['statementParametersList']);
+                }
+            }
+            $db->commit();
+            $result->setSuccess(true, message: 'Operations executed successfully');
+        } catch (PDOException $ex) {
+            $db->rollBack();
+            $result->setException($ex);
+        }
+        return $result;
+    }
 
     public function formatRow(array $row, array $columnFormats = []): array {
         return $row;
@@ -157,32 +189,61 @@ class AcBaseSqlDao {
         return $result;
     }
 
-    public function setSqlStatementParameters(string $statement, array $statementParameters,array $passedParameters) {
+    public function setSqlStatementParameters(string $statement, ?array &$statementParametersList = [], ?array &$statementParametersMap = [], ?array $passedParameters, ?bool $returnMap = true): array {
+        if ($returnMap) {
+            // Map is already passed as reference
+        } else {
+            // List is already passed as reference
+        }
         $keys = array_keys($passedParameters);
         foreach ($keys as $key) {
             $value = $passedParameters[$key];
-            while (strpos($statement, $key) !== false) {
-                $this->logger->log("Searching For Key : " . $key);
-                $this->logger->log("SQL Statement : " . $statement);
-                $this->logger->log("Key Value: " . json_encode($value));
-                $beforeQueryString = substr($statement, 0, strpos($statement, $key));
-                $this->logger->log("Before String in Statement Where Key is found: " . $beforeQueryString);
-                $parameterIndex = substr_count($beforeQueryString, '?');
-                $this->logger->log("Parameter Index: " . $parameterIndex);
-                $this->logger->log("Values Before: " . json_encode($statementParameters));
-                if (is_array($value)) {
-                    $statement = preg_replace('/' . preg_quote($key, '/') . '/', implode(',', array_fill(0, count($value), '?')), $statement, 1);
-                    array_splice($statementParameters, $parameterIndex, 0, $value);
-                } else {
-                    $statement = preg_replace('/' . preg_quote($key, '/') . '/', '?', $statement, 1);
-                    array_splice($statementParameters, $parameterIndex, 0, $value);
+            if (!$returnMap) {
+                while (strpos($statement, $key) !== false) {
+                    $this->logger->log("Searching For Key : $key");
+                    $this->logger->log("SQL Statement : $statement");
+                    $this->logger->log("Key Value: " . json_encode($value));
+                    $beforeQueryString = substr($statement, 0, strpos($statement, $key));
+                    $parameterIndex = substr_count($beforeQueryString, '?');
+                    
+                    if (is_array($value)) {
+                        $replacement = implode(',', array_fill(0, count($value), '?'));
+                        $statement = preg_replace('/' . preg_quote($key, '/') . '/', $replacement, $statement, 1);
+                        array_splice($statementParametersList, $parameterIndex, 0, $value);
+                    } else {
+                        $statement = preg_replace('/' . preg_quote($key, '/') . '/', '?', $statement, 1);
+                        array_splice($statementParametersList, $parameterIndex, 0, [$value]);
+                    }
                 }
-                $this->logger->log("Statement : " . $statement);
-                $this->logger->log("Values After: " . json_encode($statementParameters));
+            } else {
+                $index = count($statementParametersMap);
+                $parameterKey = "parameter$index";
+                while (isset($statementParametersMap[$parameterKey])) {
+                    $index++;
+                    $parameterKey = "parameter$index";
+                }
+
+                if (is_array($value)) {
+                    $listParamKeys = [];
+                    foreach ($value as $i => $val) {
+                        $lpKey = "{$parameterKey}_$i";
+                        $listParamKeys[] = ":$lpKey";
+                        $statementParametersMap[$lpKey] = $val;
+                    }
+                    $statement = str_replace($key, implode(',', $listParamKeys), $statement);
+                } else {
+                    $statement = str_replace($key, ":$parameterKey", $statement);
+                    $statementParametersMap[$parameterKey] = $value;
+                }
             }
         }
-        return ['statement'=>$statement,'statementParameters'=>$statementParameters,'passedParameters'=>$passedParameters];
-    }    
+        return [
+            'statement' => $statement,
+            'statementParametersList' => $statementParametersList,
+            'statementParametersMap' => $statementParametersMap,
+            'passedParameters' => $passedParameters
+        ];
+    }
 
     public function updateRow(string $tableName, array $row, string $condition = "", array $parameters = []): AcSqlDaoResult {
         $result = new AcSqlDaoResult();

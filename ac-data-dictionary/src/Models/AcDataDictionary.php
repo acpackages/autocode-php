@@ -92,14 +92,8 @@ class AcDataDictionary {
         $result = [];
         $acDataDictionary = self::getInstance($dataDictionaryName);
         if (!empty($acDataDictionary->relationships)) {
-            foreach ($acDataDictionary->relationships as $destinationTableName => $destinationTableDetails) {
-                foreach ($destinationTableDetails as $destinationColumnName => $destinationColumnDetails) {
-                    foreach ($destinationColumnDetails as $sourceTableName => $sourceTableDetails) {
-                        foreach ($sourceTableDetails as $sourceColumnName => $relationshipDetails) {
-                            $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
-                        }
-                    }
-                }
+            foreach ($acDataDictionary->relationships as $relationshipDetails) {
+                $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
             }
         }
         return $result;
@@ -132,111 +126,82 @@ class AcDataDictionary {
         $result = null;
         $acDataDictionary = self::getInstance($dataDictionaryName);
         if (!empty($acDataDictionary->tables)) {
-            if(AcExtensionMethods::arrayContainsKey($tableName,$acDataDictionary->tables)){
-                $tableData = $acDataDictionary->tables[$tableName];
+            $tableData = null;
+            foreach ($acDataDictionary->tables as $data) {
+                if (isset($data[AcDDTable::KEY_TABLE_NAME]) && $data[AcDDTable::KEY_TABLE_NAME] === $tableName) {
+                    $tableData = $data;
+                    break;
+                }
+            }
+            if ($tableData) {
                 $result = AcDDTable::instanceFromJson($tableData);
             }
-            else{
-                echo "Not found";
-            }
-        }
-        else{
-            echo "Tables is empty";
         }
         return $result;
     }
 
     public static function getTableColumn(string $tableName,string $columnName,?string $dataDictionaryName = "default"): ?AcDDTableColumn {
-        $result = null;
-        $acDataDictionary = self::getInstance($dataDictionaryName);
-        if (!empty($acDataDictionary->tables)) {
-            if(AcExtensionMethods::arrayContainsKey($tableName,$acDataDictionary->tables)){
-                $tableData = $acDataDictionary->tables[$tableName];
-                $acDDTable = AcDDTable::instanceFromJson($tableData);
-                $result = $acDDTable->getColumn($columnName);
-            }
-            else{
-                echo "Not found";
-            }
-        }
-        else{
-            echo "Tables is empty";
-        }
-        return $result;
+        $table = self::getTable($tableName, $dataDictionaryName);
+        return $table ? $table->getColumn($columnName) : null;
     }
 
-    public static function getTableColumnRelationships(string $tableName,$columnName,?string $relationType = AcEnumDDColumnRelationType::ANY,string $dataDictionaryName = "default"): array {
-        $result = null;
-        $acDataDictionary = self::getInstance($dataDictionaryName);
-        if (!empty($acDataDictionary->relationships)) {
-            foreach ($acDataDictionary->relationships as $destinationTableName => $destinationTableDetails) {
-                foreach ($destinationTableDetails as $destinationColumnName => $destinationColumnDetails) {
-                    foreach ($destinationColumnDetails as $sourceTableName => $sourceTableDetails) {
-                        foreach ($sourceTableDetails as $sourceColumnName => $relationshipDetails) {
-                            $includeRelation = false;
-                            if($relationType == AcEnumDDColumnRelationType::Any){
-                                if(($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_COLUMN]) || ($tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_COLUMN])){
-                                    $includeRelation = true;
-                                    $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
-                                } 
-                            }
-                            else if($relationType == AcEnumDDColumnRelationType::Source){
-                                if($tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_COLUMN]){
-                                    $includeRelation = true;
-                                }
-                            }
-                            else if($relationType == AcEnumDDColumnRelationType::Destination){
-                                if($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE] && $columnName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_COLUMN]){
-                                    $includeRelation = true;
-                                }
-                            }
-                            if($includeRelation){
-                                $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
-                            } 
-                        }
-                    }
-                }
-            }
-        }
-        return $result;
-    }
-
-    public static function getTableRelationships(string $tableName,?string $relationType = AcEnumDDColumnRelationType::ANY,string $dataDictionaryName = "default"): array {
+    public static function getTableColumnRelationships(string $tableName, string $columnName, string $relationType = AcEnumDDColumnRelationType::ANY, string $dataDictionaryName = "default"): array {
         $result = [];
-        $acDataDictionary = self::getInstance($dataDictionaryName);
-        if (!empty($acDataDictionary->relationships)) {
-            foreach ($acDataDictionary->relationships as $destinationTableName => $destinationTableDetails) {
-                foreach ($destinationTableDetails as $destinationColumnName => $destinationColumnDetails) {
-                    foreach ($destinationColumnDetails as $sourceTableName => $sourceTableDetails) {
-                        foreach ($sourceTableDetails as $sourceColumnName => $relationshipDetails) {
-                            $includeRelation = false;
-                            if($relationType == AcEnumDDColumnRelationType::ANY){
-                                if($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE] || $tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE]){
-                                    $includeRelation = true;
-                                } 
-                            }
-                            else if($relationType == AcEnumDDColumnRelationType::SOURCE){
-                                if($tableName == $relationshipDetails[AcDDRelationship::KEY_SOURCE_TABLE]){
-                                    $includeRelation = true;
-                                }
-                            }
-                            else if($relationType == AcEnumDDColumnRelationType::DESTINATION){
-                                if($tableName == $relationshipDetails[AcDDRelationship::KEY_DESTINATION_TABLE]){
-                                    $includeRelation = true;
-                                }
-                            }
-                            if($includeRelation){
-                                $result[] = AcDDRelationship::instanceFromJson($relationshipDetails);
-                            } 
-                        }
-                    }
-                }
+        $allRelationships = self::getRelationships($dataDictionaryName);
+
+        foreach ($allRelationships as $r) {
+            $isSource = $r->sourceTable === $tableName && $r->sourceColumn === $columnName;
+            $isDestination = $r->destinationTable === $tableName && $r->destinationColumn === $columnName;
+
+            $shouldInclude = false;
+            switch ($relationType) {
+                case AcEnumDDColumnRelationType::ANY:
+                    if ($isSource || $isDestination) $shouldInclude = true;
+                    break;
+                case AcEnumDDColumnRelationType::SOURCE:
+                    if ($isSource) $shouldInclude = true;
+                    break;
+                case AcEnumDDColumnRelationType::DESTINATION:
+                    if ($isDestination) $shouldInclude = true;
+                    break;
+            }
+
+            if ($shouldInclude) {
+                $result[] = $r;
             }
         }
         return $result;
     }
 
-    public static function getTables(string $dataDictionaryName = "default"): array {
+    public static function getTableRelationships(string $tableName, string $relationType = AcEnumDDColumnRelationType::ANY, string $dataDictionaryName = "default"): array {
+        $result = [];
+        $allRelationships = self::getRelationships($dataDictionaryName);
+
+        foreach ($allRelationships as $r) {
+            $isSource = $r->sourceTable === $tableName;
+            $isDestination = $r->destinationTable === $tableName;
+
+            $shouldInclude = false;
+            switch ($relationType) {
+                case AcEnumDDColumnRelationType::ANY:
+                    if ($isSource || $isDestination) $shouldInclude = true;
+                    break;
+                case AcEnumDDColumnRelationType::SOURCE:
+                    if ($isSource) $shouldInclude = true;
+                    break;
+                case AcEnumDDColumnRelationType::DESTINATION:
+                    if ($isDestination) $shouldInclude = true;
+                    break;
+            }
+
+            if ($shouldInclude) {
+                $result[] = $r;
+            }
+        }
+        return $result;
+    }
+
+    public static function getTables(string $dataDictionaryName = "default", bool $foreignKeysSorted = false): array {
         $result = [];
         $acDataDictionary = self::getInstance($dataDictionaryName);
         if (!empty($acDataDictionary->tables)) {
@@ -244,8 +209,38 @@ class AcDataDictionary {
                 $result[$tableName] = AcDDTable::instanceFromJson($tableData);
             }
         }
+
+        if ($foreignKeysSorted) {
+            $sortedSuccessfully = true;
+            $sortedResult = [];
+            while (count($sortedResult) < count($result)) {
+                $pendingCount = count($result) - count($sortedResult);
+                foreach ($result as $table) {
+                    if (!isset($sortedResult[$table->tableName])) {
+                        $foundAllRelated = true;
+                        $relationships = $table->getForeignKeyRelationships();
+                        foreach ($relationships as $relationship) {
+                            if (!isset($sortedResult[$relationship->sourceTable]) && $relationship->sourceTable !== $table->tableName) {
+                                $foundAllRelated = false;
+                                break;
+                            }
+                        }
+                        if ($foundAllRelated) {
+                            $sortedResult[$table->tableName] = $table;
+                        }
+                    }
+                }
+                if ($pendingCount === (count($result) - count($sortedResult))) {
+                    $sortedSuccessfully = false;
+                    break;
+                }
+            }
+            if ($sortedSuccessfully) {
+                $result = $sortedResult;
+            }
+        }
         return $result;
-    }   
+    }
 
     public static function getTriggers(string $dataDictionaryName = "default"): array {
         $result = [];
@@ -293,6 +288,11 @@ class AcDataDictionary {
         return $result;
     }
 
+    public static function getViewColumn(string $viewName, string $columnName, string $dataDictionaryName = "default"): ?AcDDViewColumn {
+        $view = self::getView($viewName, $dataDictionaryName);
+        return $view ? $view->getColumn($columnName) : null;
+    }
+
     public static function registerDataDictionary(array $dataDictionaryJson, string $dataDictionaryName = "default"): void {
         self::$dataDictionaries[$dataDictionaryName] = $dataDictionaryJson;
     }
@@ -329,16 +329,10 @@ class AcDataDictionary {
 
     public function getTableRelationshipsList(string $tableName, bool $asDestination = true): array {
         $result = [];
-        foreach ($this->relationships as $destinationTableName => $destinationTableDetails) {
-            foreach ($destinationTableDetails as $destinationColumnName => $destinationColumnDetails) {
-                foreach ($destinationColumnDetails as $sourceTableName => $sourceTableDetails) {
-                    foreach ($sourceTableDetails as $sourceColumnName => $relationshipDetails) {
-                        $checkColumn = $asDestination ? AcDDRelationship::KEY_DESTINATION_TABLE : AcDDRelationship::KEY_SOURCE_TABLE;
-                        if ($relationshipDetails[$checkColumn] === $tableName) {
-                            $result[] = $relationshipDetails;
-                        }
-                    }
-                }
+        foreach ($this->relationships as $relationshipDetails) {
+            $checkColumn = $asDestination ? AcDDRelationship::KEY_DESTINATION_TABLE : AcDDRelationship::KEY_SOURCE_TABLE;
+            if (isset($relationshipDetails[$checkColumn]) && $relationshipDetails[$checkColumn] === $tableName) {
+                $result[] = $relationshipDetails;
             }
         }
         return $result;
@@ -346,7 +340,7 @@ class AcDataDictionary {
 
     public function getTableTriggersList(string $tableName): array {
         return array_filter(array_values($this->triggers), function ($triggerDetails) use ($tableName) {
-            return $triggerDetails[AcDDTrigger::KEY_TABLE_NAME] === $tableName;
+            return isset($triggerDetails[AcDDTrigger::KEY_TABLE_NAME]) && $triggerDetails[AcDDTrigger::KEY_TABLE_NAME] === $tableName;
         });
     }
 

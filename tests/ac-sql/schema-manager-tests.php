@@ -10,7 +10,7 @@ use Autocode\Enums\AcEnumSqlDatabaseType;
 use AcSql\Models\AcSqlConnection;
 $dataDictionaryJson = file_get_contents('../assets/samaaj.json');
 AcDataDictionary::registerDataDictionaryJsonString($dataDictionaryJson);
-AcSqlDatabase::$databaseType = AcEnumSqlDatabaseType::MySql;
+AcSqlDatabase::$databaseType = AcEnumSqlDatabaseType::Sqlite;
 $acSqlConnection = AcSqlConnection::instanceFromJson(jsonData: [
     AcSqlConnection::KEY_CONNECTION_HOSTNAME => 'localhost',
     AcSqlConnection::KEY_CONNECTION_USERNAME => 'root',

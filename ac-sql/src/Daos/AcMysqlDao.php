@@ -24,6 +24,7 @@ use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Enums\AcEnumDDSelectMode;
 use AcDataDictionary\Enums\AcEnumDDColumnFormat;
 use AcSql\Models\AcSqlDaoResult;
+use AcSql\Models\AcSqlOperation;
 
 class AcMysqlDao extends AcBaseSqlDao
 {
@@ -35,9 +36,14 @@ class AcMysqlDao extends AcBaseSqlDao
         try {
             $statement = "SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = @databaseName";
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: ["@databaseName" => $this->sqlConnection->database]);
+            $setParametersResult = $this->setSqlStatementParameters(
+                statement: $statement, 
+                statementParametersList: $parameterValues, 
+                passedParameters: ["@databaseName" => $this->sqlConnection->database], 
+                returnMap: false
+                );
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $db = $this->getConnectionObject(false);
             if (!$db) {
                 $result->setFailure(message: 'Database connection error');
@@ -63,9 +69,9 @@ class AcMysqlDao extends AcBaseSqlDao
             } else {
                 $statement = "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = @databaseName AND TABLE_NAME = @tableName";
                 $parameterValues = [];
-                $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: ["@databaseName" => $this->sqlConnection->database, '@tableName' => $tableName]);
+                $setParametersResult = $this->setSqlStatementParameters(statement: $statement, statementParametersList: $parameterValues, passedParameters: ["@databaseName" => $this->sqlConnection->database, '@tableName' => $tableName], returnMap: false);
                 $statement = $setParametersResult['statement'];
-                $parameterValues = $setParametersResult['statementParameters'];
+                $parameterValues = $setParametersResult['statementParametersList'];
                 $stmt = $db->prepare($statement);
                 $stmt->execute($parameterValues);
                 $exists = $stmt->fetch();
@@ -99,9 +105,9 @@ class AcMysqlDao extends AcBaseSqlDao
             $statement = "DELETE FROM {$tableName} " . ($condition ? "WHERE {$condition}" : "");
             $db = $this->getConnectionObject();
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
             $result->affectedRowsCount = $stmt->rowCount();
@@ -115,18 +121,15 @@ class AcMysqlDao extends AcBaseSqlDao
     public function executeMultipleSqlStatements(array $statements, array $parameters = []): AcSqlDaoResult
     {
         $result = new AcSqlDaoResult();
-        try {
-            $db = $this->getConnectionObject();
-            $db->beginTransaction();
-            foreach ($statements as $statement) {
-                $stmt = $db->prepare($statement);
-                $stmt->execute();
-            }
-            $db->commit();
+        $operations = [];
+        foreach ($statements as $statement) {
+            $operations[] = new AcSqlOperation(statement: $statement, parameters: $parameters);
+        }
+        $executionResult = $this->executeSqlOperations($operations);
+        if ($executionResult->isSuccess()) {
             $result->setSuccess();
-        } catch (PDOException $e) {
-            $db->rollBack();
-            $result->setException($e);
+        } else {
+            $result->setException($executionResult->exception);
         }
         return $result;
     }
@@ -303,9 +306,9 @@ class AcMysqlDao extends AcBaseSqlDao
             if ($mode == AcEnumDDSelectMode::Count) {
                 $statement = "SELECT COUNT(*) AS records_count FROM ($statement) AS records_list";
             }
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
             $result->rows = [];
@@ -404,9 +407,9 @@ class AcMysqlDao extends AcBaseSqlDao
             }
             $statement = "INSERT INTO {$tableName} (" . implode(",", $columns) . ") VALUES (" . implode(",", $values) . ");";
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters, );
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $db = $this->getConnectionObject();
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
@@ -439,9 +442,9 @@ class AcMysqlDao extends AcBaseSqlDao
             }
             $statement = implode("", $statements);
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $db = $this->getConnectionObject();
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
@@ -469,9 +472,9 @@ class AcMysqlDao extends AcBaseSqlDao
             $setClause = implode(", ", $setValues);
             $statement = "UPDATE {$tableName} SET {$setClause} " . ($condition ? "WHERE {$condition}" : "");
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $db = $this->getConnectionObject();
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
@@ -524,9 +527,9 @@ class AcMysqlDao extends AcBaseSqlDao
             $parameterValues = [];
             $statement = implode("", $statements);
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $db = $this->getConnectionObject();
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);

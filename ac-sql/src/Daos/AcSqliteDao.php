@@ -25,6 +25,7 @@ use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Enums\AcEnumDDSelectMode;
 use AcDataDictionary\Enums\AcEnumDDColumnFormat;
 use AcSql\Models\AcSqlDaoResult;
+use AcSql\Models\AcSqlOperation;
 
 class AcSqliteDao extends AcBaseSqlDao
 {
@@ -88,9 +89,9 @@ class AcSqliteDao extends AcBaseSqlDao
             $statement = "DELETE FROM {$tableName} " . ($condition ? "WHERE {$condition}" : "");
             $db = $this->getConnectionObject();
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
             $result->affectedRowsCount = $stmt->rowCount();
@@ -104,25 +105,15 @@ class AcSqliteDao extends AcBaseSqlDao
     public function executeMultipleSqlStatements(array $statements, array $parameters = []): AcSqlDaoResult
     {
         $result = new AcSqlDaoResult();
-        $db = $this->getConnectionObject();
-        if (!$db) {
-            $result->setFailure('Database connection error');
-            return $result;
+        $operations = [];
+        foreach ($statements as $statement) {
+            $operations[] = new AcSqlOperation(statement: $statement, parameters: $parameters);
         }
-
-        try {
-            $db->beginTransaction();
-            foreach ($statements as $statement) {
-                // Note: This simple implementation assumes parameters are not needed per statement.
-                // For a more complex scenario, the parameters array would need to be structured per statement.
-                $stmt = $db->prepare($statement);
-                $stmt->execute();
-            }
-            $db->commit();
+        $executionResult = $this->executeSqlOperations($operations);
+        if ($executionResult->isSuccess()) {
             $result->setSuccess();
-        } catch (PDOException $e) {
-            $db->rollBack();
-            $result->setException($e);
+        } else {
+            $result->setException($executionResult->exception);
         }
         return $result;
     }
@@ -279,9 +270,9 @@ class AcSqliteDao extends AcBaseSqlDao
             }
 
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
 

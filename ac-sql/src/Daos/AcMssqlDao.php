@@ -21,6 +21,7 @@ use AcDataDictionary\Enums\AcEnumDDRowOperation;
 use AcDataDictionary\Enums\AcEnumDDSelectMode;
 use AcDataDictionary\Enums\AcEnumDDColumnFormat;
 use AcSql\Models\AcSqlDaoResult;
+use AcSql\Models\AcSqlOperation;
 
 class AcMssqlDao extends AcBaseSqlDao
 {
@@ -93,22 +94,18 @@ class AcMssqlDao extends AcBaseSqlDao
         return $result;
     }
 
-    public function executeMultipleSqlStatements(array $statements, array $parameters = []): AcSqlDaoResult {
+    public function executeMultipleSqlStatements(array $statements, array $parameters = []): AcSqlDaoResult
+    {
         $result = new AcSqlDaoResult();
-        $db = $this->getConnectionObject();
-        try {
-            $db->beginTransaction();
-            foreach ($statements as $statement) {
-                $stmt = $db->prepare($statement);
-                $stmt->execute();
-            }
-            $db->commit();
+        $operations = [];
+        foreach ($statements as $statement) {
+            $operations[] = new AcSqlOperation(statement: $statement, parameters: $parameters);
+        }
+        $executionResult = $this->executeSqlOperations($operations);
+        if ($executionResult->isSuccess()) {
             $result->setSuccess();
-        } catch (PDOException $e) {
-            if ($db->inTransaction()) {
-                $db->rollBack();
-            }
-            $result->setException($e);
+        } else {
+            $result->setException($executionResult->exception);
         }
         return $result;
     }
@@ -117,8 +114,10 @@ class AcMssqlDao extends AcBaseSqlDao
         $result = new AcSqlDaoResult(operation: $operation);
         try {
             $db = $this->getConnectionObject();
-            $stmt = $db->prepare($statement);
-            $stmt->execute($parameters);
+            $parameterValues = [];
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
+            $stmt = $db->prepare($setParametersResult['statement']);
+            $stmt->execute($setParametersResult['statementParametersList']);
             $result->setSuccess();
         } catch (PDOException $e) {
             $result->setException($e);
@@ -251,9 +250,9 @@ class AcMssqlDao extends AcBaseSqlDao
             $statement = "SELECT * FROM {$tableName} " . ($condition ? "WHERE {$condition}" : "");
             $db = $this->getConnectionObject();
             $parameterValues = [];
-            $setParametersResult = $this->setSqlStatementParameters($statement, statementParameters: $parameterValues, passedParameters: $parameters);
+            $setParametersResult = $this->setSqlStatementParameters($statement, statementParametersList: $parameterValues, passedParameters: $parameters, returnMap: false);
             $statement = $setParametersResult['statement'];
-            $parameterValues = $setParametersResult['statementParameters'];
+            $parameterValues = $setParametersResult['statementParametersList'];
             $stmt = $db->prepare($statement);
             $stmt->execute($parameterValues);
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
